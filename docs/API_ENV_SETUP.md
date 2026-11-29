@@ -1,4 +1,4 @@
-# 🛠️ Hướng dẫn chuẩn bị Môi trường & API cho NihongoQuest
+# 🛠️ Hướng dẫn chuẩn bị Môi trường & API cho NihongoStudy
 
 Tài liệu này hướng dẫn từng bước cách lấy khóa (API Keys / Credentials) cho 5 dịch vụ tích hợp trong dự án.
 
@@ -11,11 +11,11 @@ Tài liệu này hướng dẫn từng bước cách lấy khóa (API Keys / Cre
 
 Cả **Google Auth** (đăng nhập bằng Gmail) và **Gmail API** (gửi OTP, gửi nhắc nhở, đọc mail) đều cấu hình chung trong **Google Cloud Console**:
 
-1. Truy cập [Google Cloud Console](https://console.cloud.google.com/) và tạo Project mới tên `NihongoQuest`.
+1. Truy cập [Google Cloud Console](https://console.cloud.google.com/) và tạo Project mới tên `NihongoStudy`.
 2. Vào **APIs & Services → Library**:
    - Tìm và bấm **Enable** cho **Gmail API**.
 3. Vào **APIs & Services → OAuth consent screen**:
-   - Chọn **External** → điền tên app `NihongoQuest`, email hỗ trợ.
+   - Chọn **External** → điền tên app `NihongoStudy`, email hỗ trợ.
    - Thêm Scopes:
      - `userinfo.email`, `userinfo.profile` (cho đăng nhập)
      - `https://www.googleapis.com/auth/gmail.send` (gửi OTP / nhắc nhở)

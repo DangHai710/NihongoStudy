@@ -1,4 +1,4 @@
-# 🐼 NihongoQuest (にほんごクエスト)
+# 🐼 NihongoStudy (にほんごスタディ)
 
 Ứng dụng web học tiếng Nhật theo phong cách **gamification** (bản đồ cây zigzag 1000 level tương tự Candy Crush), tích hợp đầy đủ các Web Services API:
 
@@ -13,7 +13,7 @@
 ## 📁 Cấu trúc thư mục dự án
 
 ```text
-nihongo-quest/
+nihongo-study/
 ├── frontend/                 # Next.js 14 (App Router) + Tailwind CSS + Phaser.js
 │   ├── public/assets/        # Hình ảnh Mascot (Mochi, Hana-sensei), âm thanh, icon
 │   └── src/
