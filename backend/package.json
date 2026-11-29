@@ -1,0 +1,25 @@
+{
+  "name": "nihongo-study-backend",
+  "version": "1.0.0",
+  "description": "Backend API for NihongoStudy (Google Auth, Gmail API, Gemini, NganLuong)",
+  "main": "src/index.js",
+  "scripts": {
+    "dev": "node ./node_modules/nodemon/bin/nodemon.js src/index.js",
+    "start": "node src/index.js",
+    "prisma:generate": "node ./node_modules/prisma/build/index.js generate",
+    "prisma:push": "node ./node_modules/prisma/build/index.js db push"
+  },
+  "dependencies": {
+    "@prisma/client": "^5.22.0",
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.1",
+    "googleapis": "^144.0.0",
+    "jsonwebtoken": "^9.0.2"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.7",
+    "prisma": "^5.22.0"
+  }
+}

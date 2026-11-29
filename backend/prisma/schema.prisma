@@ -1,0 +1,50 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                String   @id @default(cuid())
+  email             String   @unique
+  name              String
+  avatar            String?
+  passwordHash      String?
+  authProvider      String   @default("local") // "local" | "google"
+  googleId          String?  @unique
+  googleAccessToken String?
+  googleRefreshToken String?
+  isVerified        Boolean  @default(false)
+
+  // Onboarding & Study Preferences
+  goal              String?  // "beginner" | "improve" | "jlpt" | "travel"
+  studyTimeSlot     String?  // e.g. "19:00-21:00"
+  studyDays         String?  // JSON array string e.g. '["T2","T4","T6"]'
+  notifyEmail       Boolean  @default(true)
+  notifyPush        Boolean  @default(true)
+
+  // Progress
+  currentLevel      Int      @default(1)
+  xp                Int      @default(0)
+  streak            Int      @default(0)
+  subscriptionTier  String   @default("free")
+
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  otpCodes          OtpCode[]
+}
+
+model OtpCode {
+  id        String   @id @default(cuid())
+  userId    String
+  code      String
+  expiresAt DateTime
+  used      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}

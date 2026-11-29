@@ -1,0 +1,37 @@
+'use client';
+
+import { Suspense, useEffect } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+
+function AuthCallbackContent() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+
+  useEffect(() => {
+    const token = searchParams.get('token');
+    if (token) {
+      localStorage.setItem('nihongo_token', token);
+      router.replace('/dashboard');
+    } else {
+      router.replace('/auth?error=google_auth_failed');
+    }
+  }, [router, searchParams]);
+
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#E8FBF0] to-[#EBF5FB]">
+      <div className="bg-white p-8 rounded-3xl shadow-lg text-center space-y-3 border border-[#A8F0C6]">
+        <div className="text-5xl animate-bounce">🐼</div>
+        <h2 className="font-bold text-lg text-[#1A9950]">Đang hoàn tất đăng nhập Google...</h2>
+        <p className="text-xs text-slate-500">Mochi đang chuẩn bị lớp học cho bạn!</p>
+      </div>
+    </div>
+  );
+}
+
+export default function AuthCallbackPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen flex items-center justify-center">Đang xác thực...</div>}>
+      <AuthCallbackContent />
+    </Suspense>
+  );
+}
