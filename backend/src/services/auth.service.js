@@ -17,6 +17,15 @@ function generateJwt(user) {
 }
 
 function sanitizeUser(user) {
+  let studyDays = [];
+  let unlockedZones = ['Starter'];
+  try {
+    if (user.studyDays) studyDays = JSON.parse(user.studyDays);
+  } catch {}
+  try {
+    if (user.unlockedZones) unlockedZones = JSON.parse(user.unlockedZones);
+  } catch {}
+
   return {
     id: user.id,
     email: user.email,
@@ -24,12 +33,18 @@ function sanitizeUser(user) {
     avatar: user.avatar,
     authProvider: user.authProvider,
     isVerified: user.isVerified,
+    onboardingCompleted: user.onboardingCompleted,
     goal: user.goal,
+    selfAssessedLevel: user.selfAssessedLevel,
     studyTimeSlot: user.studyTimeSlot,
+    studyDays,
+    notifyEmail: user.notifyEmail,
+    notifyPush: user.notifyPush,
     currentLevel: user.currentLevel,
     xp: user.xp,
     streak: user.streak,
     subscriptionTier: user.subscriptionTier,
+    unlockedZones,
     hasGoogleGmailAccess: Boolean(user.googleAccessToken),
   };
 }

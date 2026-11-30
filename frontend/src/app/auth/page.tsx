@@ -59,7 +59,7 @@ function AuthContent() {
       } else {
         const res = await authApi.login({ email, password });
         localStorage.setItem('nihongo_token', res.token);
-        router.push('/dashboard');
+        router.push(res.user.onboardingCompleted ? '/tree' : '/onboarding');
       }
     } catch (err) {
       const error = err as Error & { requireOtp?: boolean };
@@ -103,7 +103,7 @@ function AuthContent() {
     try {
       const res = await authApi.verifyOtp({ email, code });
       localStorage.setItem('nihongo_token', res.token);
-      router.push('/dashboard');
+      router.push(res.user.onboardingCompleted ? '/tree' : '/onboarding');
     } catch (err) {
       setErrorMsg((err as Error).message);
     } finally {

@@ -2,19 +2,28 @@
 
 import { Suspense, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { authApi } from '@/services/api';
 
 function AuthCallbackContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
 
   useEffect(() => {
-    const token = searchParams.get('token');
-    if (token) {
+    async function finishGoogleLogin() {
+      const token = searchParams.get('token');
+      if (!token) {
+        router.replace('/auth?error=google_auth_failed');
+        return;
+      }
       localStorage.setItem('nihongo_token', token);
-      router.replace('/dashboard');
-    } else {
-      router.replace('/auth?error=google_auth_failed');
+      try {
+        const { user } = await authApi.getMe();
+        router.replace(user.onboardingCompleted ? '/tree' : '/onboarding');
+      } catch {
+        router.replace('/onboarding');
+      }
     }
+    finishGoogleLogin();
   }, [router, searchParams]);
 
   return (

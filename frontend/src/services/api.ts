@@ -7,10 +7,18 @@ export interface UserProfile {
   avatar?: string | null;
   authProvider: 'local' | 'google';
   isVerified: boolean;
+  onboardingCompleted: boolean;
+  goal?: string | null;
+  selfAssessedLevel?: string | null;
+  studyTimeSlot?: string | null;
+  studyDays: string[];
+  notifyEmail: boolean;
+  notifyPush: boolean;
   currentLevel: number;
   xp: number;
   streak: number;
   subscriptionTier: string;
+  unlockedZones: string[];
   hasGoogleGmailAccess: boolean;
 }
 
@@ -21,6 +29,34 @@ export interface GmailMessage {
   from: string;
   date: string;
   snippet: string;
+}
+
+export interface PlacementQuestion {
+  id: number;
+  category: string;
+  word: string;
+  reading: string;
+  prompt: string;
+  options: string[];
+  correctIndex: number;
+}
+
+export interface PlacementAttempt {
+  id: string;
+  jlptLevel: string;
+  score: number;
+  totalQuestions: number;
+  correctAnswers: number;
+  status: string;
+  canRetryAt: string | null;
+  attemptedAt: string;
+}
+
+export interface LevelProgressItem {
+  levelNumber: number;
+  stars: number;
+  bestScore: number;
+  attempts: number;
 }
 
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
@@ -73,6 +109,47 @@ export const authApi = {
   getMe: () => request<{ user: UserProfile }>('/auth/me'),
 
   getGoogleLoginUrl: () => `${API_URL}/auth/google`,
+};
+
+export const userApi = {
+  saveOnboarding: (payload: {
+    goal?: string;
+    selfAssessedLevel?: string | null;
+    studyTimeSlot?: string;
+    studyDays?: string[];
+    notifyEmail?: boolean;
+    notifyPush?: boolean;
+  }) =>
+    request<{ message: string; user: UserProfile }>('/user/onboarding', {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    }),
+
+  getTree: () =>
+    request<{
+      user: UserProfile;
+      levelProgresses: LevelProgressItem[];
+      placementAttempts: PlacementAttempt[];
+    }>('/user/tree'),
+};
+
+export const placementApi = {
+  getQuestions: (level: string, count = 100) =>
+    request<{ level: string; totalQuestions: number; questions: PlacementQuestion[] }>(
+      `/placement/questions?level=${encodeURIComponent(level)}&count=${count}`
+    ),
+
+  submit: (payload: { jlptLevel: string; correctAnswers: number; totalQuestions: number }) =>
+    request<{
+      attempt: PlacementAttempt;
+      passed: boolean;
+      cooldownDays: number;
+      suggestedLowerLevel: string | null;
+      user: UserProfile;
+    }>('/placement/submit', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
 };
 
 export const gmailApi = {
