@@ -21,9 +21,12 @@ export default function DashboardPage() {
 
   // Gmail API states
   const [messages, setMessages] = useState<GmailMessage[]>([]);
+  const [mailFilter, setMailFilter] = useState<'all' | 'from_admin' | 'feedback_sent'>('all');
   const [loadingMails, setLoadingMails] = useState(false);
   const [mailError, setMailError] = useState<string | null>(null);
 
+  const [adminEmail, setAdminEmail] = useState<string | null>(null);
+  const [sendMode, setSendMode] = useState<'feedback' | 'custom'>('feedback');
   const [to, setTo] = useState('');
   const [subject, setSubject] = useState('');
   const [body, setBody] = useState('');
@@ -33,8 +36,12 @@ export default function DashboardPage() {
   useEffect(() => {
     async function loadProfile() {
       try {
-        const res = await authApi.getMe();
-        setUser(res.user);
+        const [meRes, adminRes] = await Promise.all([
+          authApi.getMe(),
+          gmailApi.getAdminInfo().catch(() => ({ adminEmail: null })),
+        ]);
+        setUser(meRes.user);
+        setAdminEmail(adminRes.adminEmail);
       } catch {
         localStorage.removeItem('nihongo_token');
         router.replace('/auth');
@@ -45,11 +52,12 @@ export default function DashboardPage() {
     loadProfile();
   }, [router]);
 
-  async function handleFetchEmails() {
+  async function handleFetchEmails(filterOverride?: 'all' | 'from_admin' | 'feedback_sent') {
+    const activeFilter = filterOverride || mailFilter;
     setLoadingMails(true);
     setMailError(null);
     try {
-      const res = await gmailApi.getMessages(8);
+      const res = await gmailApi.getMessages(10, activeFilter);
       setMessages(res.messages);
     } catch (err) {
       setMailError((err as Error).message);
@@ -64,11 +72,16 @@ export default function DashboardPage() {
     setMailError(null);
     setSendSuccess(null);
     try {
-      const res = await gmailApi.sendMessage({ to, subject, body });
+      const res = await gmailApi.sendMessage({
+        to: sendMode === 'feedback' ? adminEmail || to : to,
+        subject,
+        body,
+        mode: sendMode,
+      });
       setSendSuccess(res.message);
-      setTo('');
       setSubject('');
       setBody('');
+      if (sendMode === 'custom') setTo('');
     } catch (err) {
       setMailError((err as Error).message);
     } finally {
@@ -197,23 +210,54 @@ export default function DashboardPage() {
           )}
         </div>
 
-        {/* Gmail API Features: Check Mail + Send Mail */}
+        {/* Gmail API Features: Filtered Inbox + Feedback to Admin */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* Check Mail */}
+          {/* Check Mail (Chỉ lọc thư NihongoStudy / Admin / Góp ý) */}
           <section className="bg-white rounded-2xl p-6 shadow-sm border border-[#A8F0C6]/70 flex flex-col">
-            <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center justify-between mb-2">
               <div className="flex items-center gap-2">
                 <Inbox className="w-5 h-5 text-[#2ECC71]" />
-                <h2 className="font-bold text-base text-slate-800">Check & Nhận Mail (Gmail API)</h2>
+                <h2 className="font-bold text-base text-slate-800">Hộp thư NihongoStudy</h2>
               </div>
               <button
-                onClick={handleFetchEmails}
+                onClick={() => handleFetchEmails()}
                 disabled={loadingMails || !user.hasGoogleGmailAccess}
                 className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-2 rounded-xl bg-[#E8FBF0] text-[#1A9950] hover:bg-[#A8F0C6]/50 disabled:opacity-50 transition"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${loadingMails ? 'animate-spin' : ''}`} />
                 {loadingMails ? 'Đang tải...' : 'Tải hộp thư'}
               </button>
+            </div>
+
+            <p className="text-[11px] text-slate-500 mb-3">
+              🔒 Bảo mật riêng tư: Chỉ lọc thư từ <strong>Admin NihongoStudy</strong> hoặc{' '}
+              <strong>Góp ý bạn đã gửi</strong> (không hiển thị thư cá nhân khác).
+            </p>
+
+            {/* Filter tabs */}
+            <div className="flex gap-1.5 mb-3 bg-slate-100 p-1 rounded-xl">
+              {[
+                { id: 'all', label: 'Tất cả liên quan' },
+                { id: 'from_admin', label: 'Từ Admin' },
+                { id: 'feedback_sent', label: 'Góp ý đã gửi' },
+              ].map((tabItem) => (
+                <button
+                  key={tabItem.id}
+                  type="button"
+                  onClick={() => {
+                    const nextFilter = tabItem.id as 'all' | 'from_admin' | 'feedback_sent';
+                    setMailFilter(nextFilter);
+                    if (user.hasGoogleGmailAccess) handleFetchEmails(nextFilter);
+                  }}
+                  className={`flex-1 py-1.5 px-2 rounded-lg text-[11px] font-bold transition ${
+                    mailFilter === tabItem.id
+                      ? 'bg-white text-[#1A9950] shadow-sm'
+                      : 'text-slate-500 hover:text-slate-700'
+                  }`}
+                >
+                  {tabItem.label}
+                </button>
+              ))}
             </div>
 
             {mailError && (
@@ -226,7 +270,7 @@ export default function DashboardPage() {
               {messages.length === 0 ? (
                 <div className="text-center py-12 text-slate-400 text-xs">
                   <Mail className="w-8 h-8 mx-auto mb-2 opacity-40" />
-                  Bấm &ldquo;Tải hộp thư&rdquo; để xem các email gần nhất từ Gmail của bạn.
+                  Chưa có thư NihongoStudy nào ở mục này. Bấm &ldquo;Tải hộp thư&rdquo; để làm mới!
                 </div>
               ) : (
                 messages.map((msg) => (
@@ -243,11 +287,36 @@ export default function DashboardPage() {
             </div>
           </section>
 
-          {/* Send Mail */}
+          {/* Send Mail (Góp ý tới Admin hoặc Gửi tùy chỉnh) */}
           <section className="bg-white rounded-2xl p-6 shadow-sm border border-[#AED6F1]/70">
-            <div className="flex items-center gap-2 mb-4">
-              <Send className="w-5 h-5 text-[#3498DB]" />
-              <h2 className="font-bold text-base text-slate-800">Gửi Mail (Gmail API)</h2>
+            <div className="flex items-center justify-between gap-2 mb-4">
+              <div className="flex items-center gap-2">
+                <Send className="w-5 h-5 text-[#3498DB]" />
+                <h2 className="font-bold text-base text-slate-800">
+                  {sendMode === 'feedback' ? 'Gửi Góp ý tới Admin' : 'Gửi Mail (Gmail API)'}
+                </h2>
+              </div>
+
+              <div className="flex bg-slate-100 p-0.5 rounded-lg text-[11px]">
+                <button
+                  type="button"
+                  onClick={() => setSendMode('feedback')}
+                  className={`px-2.5 py-1 rounded-md font-bold transition ${
+                    sendMode === 'feedback' ? 'bg-white text-[#1A6FA8] shadow-sm' : 'text-slate-500'
+                  }`}
+                >
+                  Góp ý Admin
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSendMode('custom')}
+                  className={`px-2.5 py-1 rounded-md font-bold transition ${
+                    sendMode === 'custom' ? 'bg-white text-[#1A6FA8] shadow-sm' : 'text-slate-500'
+                  }`}
+                >
+                  Gửi tự do
+                </button>
+              </div>
             </div>
 
             {sendSuccess && (
@@ -257,28 +326,41 @@ export default function DashboardPage() {
             )}
 
             <form onSubmit={handleSendEmail} className="space-y-3.5">
-              <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1">
-                  Người nhận (Email)
-                </label>
-                <input
-                  type="email"
-                  required
-                  value={to}
-                  onChange={(e) => setTo(e.target.value)}
-                  placeholder="nguoinhan@gmail.com"
-                  className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#3498DB]"
-                />
-              </div>
+              {sendMode === 'feedback' ? (
+                <div className="p-3 rounded-xl bg-[#EBF5FB] border border-[#AED6F1] text-xs text-[#1A6FA8]">
+                  <strong>Người nhận:</strong> Admin NihongoStudy{' '}
+                  {adminEmail ? `(${adminEmail})` : '(chưa cấu hình GMAIL_SENDER_EMAIL)'}
+                </div>
+              ) : (
+                <div>
+                  <label className="block text-xs font-semibold text-slate-600 mb-1">
+                    Người nhận (Email)
+                  </label>
+                  <input
+                    type="email"
+                    required
+                    value={to}
+                    onChange={(e) => setTo(e.target.value)}
+                    placeholder="nguoinhan@gmail.com"
+                    className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#3498DB]"
+                  />
+                </div>
+              )}
 
               <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1">Tiêu đề</label>
+                <label className="block text-xs font-semibold text-slate-600 mb-1">
+                  {sendMode === 'feedback' ? 'Chủ đề góp ý' : 'Tiêu đề'}
+                </label>
                 <input
                   type="text"
                   required
                   value={subject}
                   onChange={(e) => setSubject(e.target.value)}
-                  placeholder="Chào bạn từ NihongoStudy!"
+                  placeholder={
+                    sendMode === 'feedback'
+                      ? 'VD: Góp ý về bài thi N5 / Báo lỗi giao diện'
+                      : 'Chào bạn từ NihongoStudy!'
+                  }
                   className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#3498DB]"
                 />
               </div>
@@ -290,7 +372,11 @@ export default function DashboardPage() {
                   required
                   value={body}
                   onChange={(e) => setBody(e.target.value)}
-                  placeholder="Nhập nội dung email..."
+                  placeholder={
+                    sendMode === 'feedback'
+                      ? 'Chia sẻ ý kiến đóng góp của bạn cho đội ngũ NihongoStudy...'
+                      : 'Nhập nội dung email...'
+                  }
                   className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#3498DB]"
                 />
               </div>
@@ -300,7 +386,11 @@ export default function DashboardPage() {
                 disabled={sendingMail || !user.hasGoogleGmailAccess}
                 className="w-full gradient-brand text-white font-bold py-2.5 rounded-xl shadow hover:opacity-95 disabled:opacity-50 transition text-sm"
               >
-                {sendingMail ? 'Đang gửi...' : '📤 Gửi Email qua Gmail API'}
+                {sendingMail
+                  ? 'Đang gửi...'
+                  : sendMode === 'feedback'
+                    ? '📤 Gửi Góp ý tới Admin'
+                    : '📤 Gửi Email qua Gmail API'}
               </button>
             </form>
           </section>

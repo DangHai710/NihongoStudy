@@ -2,7 +2,16 @@
 
 import React, { Suspense, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { ArrowLeft, Clock, AlertTriangle, CheckCircle2, Trophy, RotateCcw } from 'lucide-react';
+import {
+  ArrowLeft,
+  Clock,
+  AlertTriangle,
+  CheckCircle2,
+  Trophy,
+  RotateCcw,
+  XCircle,
+  Bot,
+} from 'lucide-react';
 import { placementApi, PlacementQuestion } from '@/services/api';
 
 function PlacementTestContent() {
@@ -19,6 +28,8 @@ function PlacementTestContent() {
 
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [reviewFilter, setReviewFilter] = useState<'all' | 'wrong' | 'correct'>('all');
+  const [aiHintQuestionId, setAiHintQuestionId] = useState<number | null>(null);
   const [result, setResult] = useState<{
     score: number;
     correctAnswers: number;
@@ -340,6 +351,131 @@ function PlacementTestContent() {
                 </div>
               </>
             )}
+
+            {/* ================= XEM LẠI KẾT QUẢ TỪNG CÂU (KHÔNG LỘ ĐÁP ÁN CÂU SAI) ================= */}
+            <div className="pt-6 border-t border-slate-100 text-left space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 className="font-bold text-sm text-slate-800">
+                    📋 Xem lại chi tiết bài làm
+                  </h2>
+                  <p className="text-[11px] text-slate-500">
+                    Câu đúng màu <strong className="text-[#1A9950]">xanh</strong>, câu sai màu{' '}
+                    <strong className="text-red-600">đỏ</strong> (ẩn đáp án đúng để bạn tự kiểm tra hoặc hỏi Hana-sensei).
+                  </p>
+                </div>
+
+                <div className="flex bg-slate-100 p-1 rounded-xl text-[11px]">
+                  {[
+                    { id: 'all', label: `Tất cả (${questions.length})` },
+                    {
+                      id: 'wrong',
+                      label: `Sai (${questions.length - result.correctAnswers})`,
+                    },
+                    { id: 'correct', label: `Đúng (${result.correctAnswers})` },
+                  ].map((f) => (
+                    <button
+                      key={f.id}
+                      type="button"
+                      onClick={() => setReviewFilter(f.id as 'all' | 'wrong' | 'correct')}
+                      className={`px-2.5 py-1 rounded-lg font-bold transition ${
+                        reviewFilter === f.id
+                          ? 'bg-white text-slate-800 shadow-sm'
+                          : 'text-slate-500 hover:text-slate-700'
+                      }`}
+                    >
+                      {f.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="space-y-2.5 max-h-96 overflow-y-auto pr-1">
+                {questions
+                  .filter((q) => {
+                    const isCorrect = answers[q.id] === q.correctIndex;
+                    if (reviewFilter === 'correct') return isCorrect;
+                    if (reviewFilter === 'wrong') return !isCorrect;
+                    return true;
+                  })
+                  .map((q) => {
+                    const chosenIdx = answers[q.id];
+                    const isCorrect = chosenIdx === q.correctIndex;
+                    const chosenText =
+                      chosenIdx !== undefined
+                        ? `${String.fromCharCode(65 + chosenIdx)}. ${q.options[chosenIdx]}`
+                        : 'Chưa trả lời';
+
+                    return (
+                      <div
+                        key={q.id}
+                        className={`p-4 rounded-2xl border-2 space-y-2 ${
+                          isCorrect
+                            ? 'border-[#2ECC71] bg-[#E8FBF0]/60'
+                            : 'border-red-300 bg-red-50/70'
+                        }`}
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="text-xs font-bold text-slate-800">
+                            Câu {q.id} ({q.category}):{' '}
+                            <span className="font-jp text-sm text-slate-900">{q.word}</span>
+                            {q.reading && (
+                              <span className="font-jp text-[11px] text-slate-500 ml-1">
+                                ({q.reading})
+                              </span>
+                            )}
+                          </div>
+
+                          {isCorrect ? (
+                            <span className="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#2ECC71] text-white text-[10px] font-bold">
+                              <CheckCircle2 className="w-3 h-3" />
+                              Đúng
+                            </span>
+                          ) : (
+                            <span className="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-500 text-white text-[10px] font-bold">
+                              <XCircle className="w-3 h-3" />
+                              Sai
+                            </span>
+                          )}
+                        </div>
+
+                        <p className="text-[11px] text-slate-600">{q.prompt}</p>
+
+                        <div
+                          className={`text-xs font-semibold ${
+                            isCorrect ? 'text-[#1A9950]' : 'text-red-700'
+                          }`}
+                        >
+                          Bạn đã chọn: {chosenText}
+                        </div>
+
+                        {!isCorrect && (
+                          <div className="pt-1">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setAiHintQuestionId((prev) => (prev === q.id ? null : q.id))
+                              }
+                              className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#1A6FA8] bg-white border border-[#AED6F1] px-2.5 py-1 rounded-lg hover:bg-[#EBF5FB] transition"
+                            >
+                              <Bot className="w-3.5 h-3.5" />
+                              Hỏi Hana-sensei về câu này
+                            </button>
+
+                            {aiHintQuestionId === q.id && (
+                              <div className="mt-2 p-2.5 rounded-xl bg-white border border-[#AED6F1] text-[11px] text-slate-600">
+                                👩‍🏫 <strong>Hana-sensei:</strong> Hãy thử xem lại nghĩa và cách dùng của{' '}
+                                <span className="font-jp font-bold text-slate-800">{q.word}</span>{' '}
+                                (thuộc phần <em>{q.category}</em>). Khi tích hợp Gemini API ở bước tới, bạn có thể chat trực tiếp với mình để hiểu sâu hơn nhé!
+                              </div>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+              </div>
+            </div>
           </div>
         )}
       </div>
