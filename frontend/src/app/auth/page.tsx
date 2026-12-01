@@ -4,6 +4,7 @@ import React, { Suspense, useEffect, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Mail, Lock, User, ArrowLeft, CheckCircle2, Sparkles, RefreshCw } from 'lucide-react';
 import { authApi } from '@/services/api';
+import { HanaMochiIllustration } from '@/components/HanaMochiIllustration';
 
 type AuthStep = 'form' | 'otp';
 type AuthTab = 'login' | 'register';
@@ -165,11 +166,8 @@ function AuthContent() {
           </div>
 
           {/* Mascots illustration */}
-          <div className="my-8 bg-white/15 border border-white/25 rounded-2xl p-5 backdrop-blur-sm text-center">
-            <div className="relative inline-block">
-              <div className="text-4xl animate-bounce -mb-2">🐼</div>
-              <div className="text-6xl">👩‍🏫</div>
-            </div>
+          <div className="my-6 bg-white/15 border border-white/25 rounded-2xl p-4 backdrop-blur-sm text-center flex flex-col items-center">
+            <HanaMochiIllustration size="sm" showBubbles={false} />
             <p className="text-xs font-medium mt-3 bg-white/20 rounded-xl py-1.5 px-3 inline-block">
               &ldquo;Chào mừng bạn! Đăng nhập để bắt đầu nhé 🌸&rdquo;
             </p>

@@ -15,6 +15,7 @@ import {
   Trophy,
 } from 'lucide-react';
 import { authApi, userApi } from '@/services/api';
+import { HanaMochiIllustration } from '@/components/HanaMochiIllustration';
 
 type Step = 'landing1' | 'landing2' | 'self_assess' | 'placement_offer' | 'landing3';
 
@@ -223,26 +224,12 @@ export default function OnboardingPage() {
               </div>
             </div>
 
-            {/* Hana + Mochi sitting on head */}
-            <div className="md:col-span-5 flex flex-col items-center justify-center relative py-6">
-              <div className="relative bg-gradient-to-b from-[#E8FBF0] to-[#EBF5FB] rounded-3xl p-8 border border-[#A8F0C6] w-full text-center shadow-inner">
-                {/* Mochi speech bubble */}
-                <div className="inline-block bg-white text-[#1A6FA8] border border-[#AED6F1] text-xs font-bold px-3 py-1 rounded-full shadow-sm mb-2">
-                  よろしく！ 🐼
-                </div>
-
-                {/* Mochi sitting on Hana's head */}
-                <div className="relative mx-auto w-fit mt-2">
-                  <div className="text-5xl animate-bounce relative z-20 -mb-4">🐼</div>
-                  <div className="text-8xl relative z-10 select-none">👩‍🏫</div>
-                </div>
-
-                {/* Hana speech bubble */}
-                <div className="mt-4 gradient-brand text-white text-xs font-semibold px-4 py-2 rounded-2xl shadow-md inline-block">
-                  &ldquo;Chào mừng bạn đến với NihongoStudy! 🌸&rdquo;
-                </div>
-                <p className="text-[11px] text-slate-500 mt-2">
-                  Hana-sensei (Áo dài xanh) &amp; Mochi (Chibi Panda)
+            {/* Hana áo dài trắng + Mochi full-body nhỏ ngồi trên đầu */}
+            <div className="md:col-span-5 flex flex-col items-center justify-center relative py-4">
+              <div className="relative bg-gradient-to-b from-[#E8FBF0] to-[#EBF5FB] rounded-3xl p-6 border border-[#A8F0C6] w-full text-center shadow-inner flex flex-col items-center">
+                <HanaMochiIllustration size="lg" showBubbles={true} />
+                <p className="text-[11px] text-slate-500 mt-3">
+                  Hana-sensei (Áo dài trắng) &amp; Mochi (Chibi Full-body)
                 </p>
               </div>
             </div>

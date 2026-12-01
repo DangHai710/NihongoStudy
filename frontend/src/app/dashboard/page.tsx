@@ -2,7 +2,16 @@
 
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { LogOut, Mail, Send, Inbox, RefreshCw, ShieldCheck } from 'lucide-react';
+import {
+  LogOut,
+  Mail,
+  Send,
+  Inbox,
+  RefreshCw,
+  ShieldCheck,
+  Home,
+  SlidersHorizontal,
+} from 'lucide-react';
 import { authApi, gmailApi, GmailMessage, UserProfile } from '@/services/api';
 
 export default function DashboardPage() {
@@ -87,18 +96,71 @@ export default function DashboardPage() {
       <div className="max-w-5xl mx-auto space-y-6">
         {/* Top Navbar */}
         <header className="bg-white/90 backdrop-blur rounded-2xl p-4 sm:p-5 shadow-sm border border-[#A8F0C6]/60 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <span className="text-3xl">🐼</span>
-            <div>
-              <h1 className="font-game font-black text-xl gradient-brand-text">NihongoStudy</h1>
-              <p className="text-xs text-slate-500">Cổng xác thực & kiểm thử Gmail API</p>
-            </div>
+          <div className="flex items-center gap-4">
+            <button
+              type="button"
+              onClick={() => router.push('/tree')}
+              className="flex items-center gap-2.5 text-left hover:opacity-90 transition"
+              title="Về Cây học NihongoStudy"
+            >
+              <span className="text-3xl">🐼</span>
+              <div>
+                <h1 className="font-game font-black text-xl gradient-brand-text leading-none">
+                  NihongoStudy
+                </h1>
+                <p className="text-[11px] text-slate-500 mt-0.5">Tài khoản &amp; Gmail API</p>
+              </div>
+            </button>
+
+            <nav className="hidden sm:flex items-center gap-1.5 pl-3 border-l border-slate-200">
+              <button
+                type="button"
+                onClick={() => router.push('/tree')}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-[#E8FBF0] hover:text-[#1A9950] transition"
+              >
+                <Home className="w-3.5 h-3.5" />
+                Home (Cây học)
+              </button>
+              <button
+                type="button"
+                onClick={() => router.push('/dashboard')}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold gradient-brand text-white shadow-sm"
+              >
+                <Mail className="w-3.5 h-3.5" />
+                Gmail API
+              </button>
+              <button
+                type="button"
+                onClick={() => router.push('/onboarding')}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-[#EBF5FB] hover:text-[#1A6FA8] transition"
+              >
+                <SlidersHorizontal className="w-3.5 h-3.5" />
+                Cài đặt lịch học
+              </button>
+            </nav>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
+            <button
+              type="button"
+              onClick={() => router.push('/tree')}
+              className="sm:hidden inline-flex items-center gap-1 px-2.5 py-2 rounded-xl bg-[#E8FBF0] text-[#1A9950] text-xs font-bold"
+              title="Về Cây học"
+            >
+              <Home className="w-4 h-4" />
+              Home
+            </button>
+            <button
+              type="button"
+              onClick={() => router.push('/onboarding')}
+              className="sm:hidden p-2 rounded-xl bg-[#EBF5FB] text-[#1A6FA8]"
+              title="Cài đặt lịch học"
+            >
+              <SlidersHorizontal className="w-4 h-4" />
+            </button>
             <div className="text-right">
               <div className="text-sm font-bold text-slate-800 flex items-center gap-1.5 justify-end">
-                {user.name}
+                {user.username ? `@${user.username}` : user.name}
                 <ShieldCheck className="w-4 h-4 text-[#2ECC71]" />
               </div>
               <div className="text-xs text-slate-500">{user.email}</div>
