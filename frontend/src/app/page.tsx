@@ -2,17 +2,27 @@
 
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import { authApi } from '@/services/api';
 
 export default function HomePage() {
   const router = useRouter();
 
   useEffect(() => {
-    const token = localStorage.getItem('nihongo_token');
-    if (token) {
-      router.replace('/dashboard');
-    } else {
-      router.replace('/auth');
+    async function checkRoute() {
+      const token = localStorage.getItem('nihongo_token');
+      if (!token) {
+        router.replace('/auth');
+        return;
+      }
+      try {
+        const { user } = await authApi.getMe();
+        router.replace(user.onboardingCompleted ? '/tree' : '/onboarding');
+      } catch {
+        localStorage.removeItem('nihongo_token');
+        router.replace('/auth');
+      }
     }
+    checkRoute();
   }, [router]);
 
   return (

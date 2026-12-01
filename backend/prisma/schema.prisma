@@ -8,34 +8,40 @@ datasource db {
 }
 
 model User {
-  id                String   @id @default(cuid())
-  email             String   @unique
-  name              String
-  avatar            String?
-  passwordHash      String?
-  authProvider      String   @default("local") // "local" | "google"
-  googleId          String?  @unique
-  googleAccessToken String?
+  id                 String   @id @default(cuid())
+  email              String   @unique
+  username           String?  @unique
+  name               String
+  avatar             String?
+  passwordHash       String?
+  authProvider       String   @default("local") // "local" | "google"
+  googleId           String?  @unique
+  googleAccessToken  String?
   googleRefreshToken String?
-  isVerified        Boolean  @default(false)
+  isVerified         Boolean  @default(false)
 
   // Onboarding & Study Preferences
-  goal              String?  // "beginner" | "improve" | "jlpt" | "travel"
-  studyTimeSlot     String?  // e.g. "19:00-21:00"
-  studyDays         String?  // JSON array string e.g. '["T2","T4","T6"]'
-  notifyEmail       Boolean  @default(true)
-  notifyPush        Boolean  @default(true)
+  onboardingCompleted Boolean @default(false)
+  goal                String? // "beginner" | "improve" | "jlpt" | "travel"
+  selfAssessedLevel   String? // "N5" | "N4" | "N3" | "N2" | "N1" | null
+  studyTimeSlot       String? // e.g. "19:00-21:00"
+  studyDays           String? // JSON array string e.g. '["T2","T4","T6"]'
+  notifyEmail         Boolean @default(true)
+  notifyPush          Boolean @default(true)
 
   // Progress
-  currentLevel      Int      @default(1)
-  xp                Int      @default(0)
-  streak            Int      @default(0)
-  subscriptionTier  String   @default("free")
+  currentLevel     Int      @default(1)
+  xp               Int      @default(0)
+  streak           Int      @default(0)
+  subscriptionTier String   @default("free")
+  unlockedZones    String   @default("[\"Starter\"]") // JSON array of unlocked zones
 
-  createdAt         DateTime @default(now())
-  updatedAt         DateTime @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   otpCodes          OtpCode[]
+  placementAttempts PlacementAttempt[]
+  levelProgresses   LevelProgress[]
 }
 
 model OtpCode {
@@ -46,5 +52,34 @@ model OtpCode {
   used      Boolean  @default(false)
   createdAt DateTime @default(now())
 
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model PlacementAttempt {
+  id             String    @id @default(cuid())
+  userId         String
+  jlptLevel      String    // "N5" | "N4" | "N3" | "N2" | "N1"
+  score          Int       // 0 - 100
+  totalQuestions Int       @default(100)
+  correctAnswers Int
+  status         String    // "pass" | "fail_3d" | "fail_5d" | "fail_7d"
+  canRetryAt     DateTime?
+  attemptedAt    DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model LevelProgress {
+  id          String   @id @default(cuid())
+  userId      String
+  levelNumber Int      // 1 - 1000
+  stars       Int      @default(0) // 1 - 3
+  bestScore   Int      @default(0) // %
+  attempts    Int      @default(1)
+  completedAt DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, levelNumber])
 }

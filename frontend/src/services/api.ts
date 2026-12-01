@@ -3,14 +3,23 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
 export interface UserProfile {
   id: string;
   email: string;
+  username?: string | null;
   name: string;
   avatar?: string | null;
   authProvider: 'local' | 'google';
   isVerified: boolean;
+  onboardingCompleted: boolean;
+  goal?: string | null;
+  selfAssessedLevel?: string | null;
+  studyTimeSlot?: string | null;
+  studyDays: string[];
+  notifyEmail: boolean;
+  notifyPush: boolean;
   currentLevel: number;
   xp: number;
   streak: number;
   subscriptionTier: string;
+  unlockedZones: string[];
   hasGoogleGmailAccess: boolean;
 }
 
@@ -21,6 +30,34 @@ export interface GmailMessage {
   from: string;
   date: string;
   snippet: string;
+}
+
+export interface PlacementQuestion {
+  id: number;
+  category: string;
+  word: string;
+  reading: string;
+  prompt: string;
+  options: string[];
+  correctIndex: number;
+}
+
+export interface PlacementAttempt {
+  id: string;
+  jlptLevel: string;
+  score: number;
+  totalQuestions: number;
+  correctAnswers: number;
+  status: string;
+  canRetryAt: string | null;
+  attemptedAt: string;
+}
+
+export interface LevelProgressItem {
+  levelNumber: number;
+  stars: number;
+  bestScore: number;
+  attempts: number;
 }
 
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
@@ -37,8 +74,12 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
 
   const data = await res.json();
   if (!res.ok) {
-    const err = new Error(data.error || 'Có lỗi xảy ra') as Error & { requireOtp?: boolean };
+    const err = new Error(data.error || 'Có lỗi xảy ra') as Error & {
+      requireOtp?: boolean;
+      email?: string;
+    };
     err.requireOtp = data.requireOtp;
+    err.email = data.email;
     throw err;
   }
 
@@ -46,11 +87,19 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
 }
 
 export const authApi = {
-  register: (payload: { name: string; email: string; password: string }) =>
-    request<{ message: string; email: string; devOtpHint?: string }>('/auth/register', {
-      method: 'POST',
-      body: JSON.stringify(payload),
-    }),
+  register: (payload: {
+    username: string;
+    email: string;
+    password: string;
+    confirmPassword: string;
+  }) =>
+    request<{ message: string; email: string; username: string; devOtpHint?: string }>(
+      '/auth/register',
+      {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      }
+    ),
 
   verifyOtp: (payload: { email: string; code: string }) =>
     request<{ message: string; token: string; user: UserProfile }>('/auth/verify-otp', {
@@ -64,7 +113,7 @@ export const authApi = {
       body: JSON.stringify(payload),
     }),
 
-  login: (payload: { email: string; password: string }) =>
+  login: (payload: { identifier: string; password: string }) =>
     request<{ message: string; token: string; user: UserProfile }>('/auth/login', {
       method: 'POST',
       body: JSON.stringify(payload),
@@ -73,6 +122,47 @@ export const authApi = {
   getMe: () => request<{ user: UserProfile }>('/auth/me'),
 
   getGoogleLoginUrl: () => `${API_URL}/auth/google`,
+};
+
+export const userApi = {
+  saveOnboarding: (payload: {
+    goal?: string;
+    selfAssessedLevel?: string | null;
+    studyTimeSlot?: string;
+    studyDays?: string[];
+    notifyEmail?: boolean;
+    notifyPush?: boolean;
+  }) =>
+    request<{ message: string; user: UserProfile }>('/user/onboarding', {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    }),
+
+  getTree: () =>
+    request<{
+      user: UserProfile;
+      levelProgresses: LevelProgressItem[];
+      placementAttempts: PlacementAttempt[];
+    }>('/user/tree'),
+};
+
+export const placementApi = {
+  getQuestions: (level: string, count = 100) =>
+    request<{ level: string; totalQuestions: number; questions: PlacementQuestion[] }>(
+      `/placement/questions?level=${encodeURIComponent(level)}&count=${count}`
+    ),
+
+  submit: (payload: { jlptLevel: string; correctAnswers: number; totalQuestions: number }) =>
+    request<{
+      attempt: PlacementAttempt;
+      passed: boolean;
+      cooldownDays: number;
+      suggestedLowerLevel: string | null;
+      user: UserProfile;
+    }>('/placement/submit', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
 };
 
 export const gmailApi = {
