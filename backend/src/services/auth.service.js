@@ -29,6 +29,7 @@ function sanitizeUser(user) {
   return {
     id: user.id,
     email: user.email,
+    username: user.username,
     name: user.name,
     avatar: user.avatar,
     authProvider: user.authProvider,
@@ -69,14 +70,54 @@ async function createAndSendOtp(user) {
 }
 
 /**
- * Đăng ký tài khoản thường (gửi OTP qua Gmail)
+ * Đăng ký tài khoản thường (Gmail + Username + Password + Confirm Password -> gửi OTP qua Gmail)
  */
-async function register({ name, email, password }) {
-  const normalizedEmail = email.trim().toLowerCase();
-  const existing = await prisma.user.findUnique({ where: { email: normalizedEmail } });
+async function register({ username, email, password, confirmPassword, name }) {
+  const normalizedEmail = String(email || '').trim().toLowerCase();
+  const normalizedUsername = String(username || '').trim().toLowerCase();
+  const displayName = (name && String(name).trim()) || String(username || '').trim();
 
-  if (existing && existing.isVerified) {
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (!emailRegex.test(normalizedEmail)) {
+    const err = new Error('Định dạng email không hợp lệ.');
+    err.statusCode = 400;
+    throw err;
+  }
+
+  const usernameRegex = /^[a-zA-Z0-9_]{3,20}$/;
+  if (!usernameRegex.test(normalizedUsername)) {
+    const err = new Error('Username phải dài 3–20 ký tự, chỉ gồm chữ cái, số và dấu gạch dưới (_).');
+    err.statusCode = 400;
+    throw err;
+  }
+
+  if (!password || password.length < 6) {
+    const err = new Error('Mật khẩu phải có ít nhất 6 ký tự.');
+    err.statusCode = 400;
+    throw err;
+  }
+
+  if (confirmPassword !== undefined && password !== confirmPassword) {
+    const err = new Error('Mật khẩu xác nhận không khớp.');
+    err.statusCode = 400;
+    throw err;
+  }
+
+  const existingByEmail = await prisma.user.findUnique({ where: { email: normalizedEmail } });
+  if (existingByEmail && existingByEmail.isVerified) {
     const err = new Error('Email này đã được đăng ký và xác thực.');
+    err.statusCode = 409;
+    throw err;
+  }
+
+  const existingByUsername = await prisma.user.findUnique({
+    where: { username: normalizedUsername },
+  });
+  if (
+    existingByUsername &&
+    (!existingByEmail || existingByUsername.id !== existingByEmail.id)
+  ) {
+    const err = new Error('Username này đã có người sử dụng. Vui lòng chọn username khác.');
     err.statusCode = 409;
     throw err;
   }
@@ -84,16 +125,20 @@ async function register({ name, email, password }) {
   const passwordHash = await bcrypt.hash(password, 10);
 
   let user;
-  if (existing && !existing.isVerified) {
-    // Cập nhật thông tin nếu user từng đăng ký dở chưa nhập OTP
+  if (existingByEmail && !existingByEmail.isVerified) {
     user = await prisma.user.update({
-      where: { id: existing.id },
-      data: { name: name.trim(), passwordHash },
+      where: { id: existingByEmail.id },
+      data: {
+        username: normalizedUsername,
+        name: displayName,
+        passwordHash,
+      },
     });
   } else {
     user = await prisma.user.create({
       data: {
-        name: name.trim(),
+        username: normalizedUsername,
+        name: displayName,
         email: normalizedEmail,
         passwordHash,
         authProvider: 'local',
@@ -107,6 +152,7 @@ async function register({ name, email, password }) {
   return {
     message: 'Đăng ký thành công! Vui lòng kiểm tra Gmail để nhập mã OTP.',
     email: user.email,
+    username: user.username,
     devOtpHint: otpDelivery.sentVia === 'console-dev' ? otpDelivery.otpPreview : undefined,
   };
 }
@@ -187,21 +233,29 @@ async function resendOtp({ email }) {
 }
 
 /**
- * Đăng nhập bằng Email + Password
+ * Đăng nhập bằng Gmail hoặc Username (1 ô identifier) + Password
  */
-async function login({ email, password }) {
-  const normalizedEmail = email.trim().toLowerCase();
-  const user = await prisma.user.findUnique({ where: { email: normalizedEmail } });
+async function login({ identifier, email, password }) {
+  const rawInput = String(identifier || email || '').trim().toLowerCase();
+  if (!rawInput || !password) {
+    const err = new Error('Vui lòng nhập Gmail/Username và mật khẩu.');
+    err.statusCode = 400;
+    throw err;
+  }
+
+  const user = rawInput.includes('@')
+    ? await prisma.user.findUnique({ where: { email: rawInput } })
+    : await prisma.user.findUnique({ where: { username: rawInput } });
 
   if (!user || !user.passwordHash) {
-    const err = new Error('Email hoặc mật khẩu không đúng.');
+    const err = new Error('Gmail/Username hoặc mật khẩu không đúng.');
     err.statusCode = 401;
     throw err;
   }
 
   const isMatch = await bcrypt.compare(password, user.passwordHash);
   if (!isMatch) {
-    const err = new Error('Email hoặc mật khẩu không đúng.');
+    const err = new Error('Gmail/Username hoặc mật khẩu không đúng.');
     err.statusCode = 401;
     throw err;
   }
@@ -211,6 +265,7 @@ async function login({ email, password }) {
     const err = new Error('Tài khoản chưa xác thực OTP. Chúng tôi vừa gửi lại mã OTP mới vào Gmail của bạn.');
     err.statusCode = 403;
     err.requireOtp = true;
+    err.email = user.email;
     throw err;
   }
 
@@ -260,11 +315,21 @@ async function handleGoogleCallback(code) {
   const { data: profile } = await oauth2.userinfo.get();
 
   const normalizedEmail = profile.email.toLowerCase();
+  const existingUser = await prisma.user.findUnique({ where: { email: normalizedEmail } });
+
+  let generatedUsername = existingUser?.username;
+  if (!generatedUsername) {
+    const base = normalizedEmail.split('@')[0].replace(/[^a-zA-Z0-9_]/g, '_').slice(0, 15) || 'user';
+    const candidate = base.length >= 3 ? base : `${base}_nq`;
+    const taken = await prisma.user.findUnique({ where: { username: candidate } });
+    generatedUsername = taken ? `${candidate}_${Math.floor(100 + Math.random() * 900)}` : candidate;
+  }
 
   const user = await prisma.user.upsert({
     where: { email: normalizedEmail },
     update: {
       name: profile.name || normalizedEmail.split('@')[0],
+      username: generatedUsername,
       avatar: profile.picture,
       googleId: profile.id,
       authProvider: 'google',
@@ -274,6 +339,7 @@ async function handleGoogleCallback(code) {
     },
     create: {
       email: normalizedEmail,
+      username: generatedUsername,
       name: profile.name || normalizedEmail.split('@')[0],
       avatar: profile.picture,
       googleId: profile.id,

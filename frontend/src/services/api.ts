@@ -3,6 +3,7 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
 export interface UserProfile {
   id: string;
   email: string;
+  username?: string | null;
   name: string;
   avatar?: string | null;
   authProvider: 'local' | 'google';
@@ -73,8 +74,12 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
 
   const data = await res.json();
   if (!res.ok) {
-    const err = new Error(data.error || 'Có lỗi xảy ra') as Error & { requireOtp?: boolean };
+    const err = new Error(data.error || 'Có lỗi xảy ra') as Error & {
+      requireOtp?: boolean;
+      email?: string;
+    };
     err.requireOtp = data.requireOtp;
+    err.email = data.email;
     throw err;
   }
 
@@ -82,11 +87,19 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
 }
 
 export const authApi = {
-  register: (payload: { name: string; email: string; password: string }) =>
-    request<{ message: string; email: string; devOtpHint?: string }>('/auth/register', {
-      method: 'POST',
-      body: JSON.stringify(payload),
-    }),
+  register: (payload: {
+    username: string;
+    email: string;
+    password: string;
+    confirmPassword: string;
+  }) =>
+    request<{ message: string; email: string; username: string; devOtpHint?: string }>(
+      '/auth/register',
+      {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      }
+    ),
 
   verifyOtp: (payload: { email: string; code: string }) =>
     request<{ message: string; token: string; user: UserProfile }>('/auth/verify-otp', {
@@ -100,7 +113,7 @@ export const authApi = {
       body: JSON.stringify(payload),
     }),
 
-  login: (payload: { email: string; password: string }) =>
+  login: (payload: { identifier: string; password: string }) =>
     request<{ message: string; token: string; user: UserProfile }>('/auth/login', {
       method: 'POST',
       body: JSON.stringify(payload),

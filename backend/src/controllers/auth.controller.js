@@ -4,13 +4,19 @@ const FRONTEND_URL = process.env.FRONTEND_URL || 'http://localhost:3000';
 
 async function register(req, res, next) {
   try {
-    const { name, email, password } = req.body;
-    if (!name || !email || !password || password.length < 6) {
+    const { username, email, password, confirmPassword, name } = req.body;
+    if (!username || !email || !password || !confirmPassword) {
       return res.status(400).json({
-        error: 'Vui lòng nhập đầy đủ họ tên, email và mật khẩu (tối thiểu 6 ký tự).',
+        error: 'Vui lòng nhập đầy đủ Gmail, Username, Mật khẩu và Xác nhận mật khẩu.',
       });
     }
-    const result = await authService.register({ name, email, password });
+    const result = await authService.register({
+      username,
+      email,
+      password,
+      confirmPassword,
+      name,
+    });
     res.status(201).json(result);
   } catch (err) {
     next(err);
@@ -45,11 +51,11 @@ async function resendOtp(req, res, next) {
 
 async function login(req, res, next) {
   try {
-    const { email, password } = req.body;
-    if (!email || !password) {
-      return res.status(400).json({ error: 'Vui lòng nhập email và mật khẩu.' });
+    const { identifier, email, password } = req.body;
+    if ((!identifier && !email) || !password) {
+      return res.status(400).json({ error: 'Vui lòng nhập Gmail/Username và mật khẩu.' });
     }
-    const result = await authService.login({ email, password });
+    const result = await authService.login({ identifier, email, password });
     res.json(result);
   } catch (err) {
     next(err);

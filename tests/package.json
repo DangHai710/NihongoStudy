@@ -1,0 +1,12 @@
+{
+  "name": "nihongo-study-tests",
+  "version": "1.0.0",
+  "description": "Automated test suite for NihongoStudy",
+  "scripts": {
+    "test": "node ./node_modules/jest/bin/jest.js --runInBand --verbose"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "supertest": "^7.0.0"
+  }
+}
