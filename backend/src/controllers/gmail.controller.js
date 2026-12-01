@@ -1,5 +1,17 @@
 const gmailService = require('../services/gmail.service');
 
+function getConfiguredAdminEmail() {
+  const email = process.env.GMAIL_SENDER_EMAIL;
+  if (!email || email.startsWith('your_')) return null;
+  return email.trim();
+}
+
+async function getAdminInfo(req, res) {
+  res.json({
+    adminEmail: getConfiguredAdminEmail(),
+  });
+}
+
 async function getMessages(req, res, next) {
   try {
     if (!req.user.googleAccessToken) {
@@ -9,13 +21,15 @@ async function getMessages(req, res, next) {
     }
 
     const maxResults = Math.min(Number(req.query.maxResults) || 10, 25);
+    const filter = String(req.query.filter || 'all');
     const messages = await gmailService.listUserEmails(
       req.user.googleAccessToken,
       req.user.googleRefreshToken,
-      maxResults
+      maxResults,
+      filter
     );
 
-    res.json({ messages });
+    res.json({ messages, filter });
   } catch (err) {
     next(err);
   }
@@ -29,26 +43,42 @@ async function sendMessage(req, res, next) {
       });
     }
 
-    const { to, subject, body } = req.body;
-    if (!to || !subject || !body) {
+    const { to, subject, body, mode } = req.body;
+    const adminEmail = getConfiguredAdminEmail();
+
+    const targetTo = mode === 'feedback' ? adminEmail || to : to;
+    if (!targetTo || !subject || !body) {
       return res.status(400).json({
-        error: 'Vui lòng nhập đầy đủ người nhận (to), tiêu đề (subject) và nội dung (body).',
+        error:
+          'Vui lòng nhập đầy đủ người nhận (hoặc cấu hình GMAIL_SENDER_EMAIL cho Admin), tiêu đề và nội dung.',
       });
     }
+
+    const finalSubject =
+      mode === 'feedback' && !subject.includes('[NihongoStudy')
+        ? `[NihongoStudy - Góp ý] ${subject}`
+        : subject;
 
     const data = await gmailService.sendUserEmail(
       req.user.googleAccessToken,
       req.user.googleRefreshToken,
-      { to, subject, body }
+      { to: targetTo, subject: finalSubject, body }
     );
 
-    res.json({ message: 'Đã gửi email thành công qua Gmail API!', gmailMessageId: data.id });
+    res.json({
+      message:
+        mode === 'feedback'
+          ? `Đã gửi góp ý tới Admin (${targetTo}) qua Gmail API!`
+          : 'Đã gửi email thành công qua Gmail API!',
+      gmailMessageId: data.id,
+    });
   } catch (err) {
     next(err);
   }
 }
 
 module.exports = {
+  getAdminInfo,
   getMessages,
   sendMessage,
 };

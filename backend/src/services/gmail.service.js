@@ -83,13 +83,45 @@ async function sendOtpEmail(toEmail, userName, otpCode) {
 }
 
 /**
- * Đọc danh sách email mới nhất từ hộp thư của người dùng đã đăng nhập Google
+ * Tạo chuỗi query `q` cho Gmail API để CHỈ lấy các thư liên quan tới NihongoStudy
+ * (thư từ Admin/hệ thống gửi về hoặc thư góp ý user gửi tới Admin),
+ * tuyệt đối không đọc thư cá nhân bên ngoài của người dùng.
  */
-async function listUserEmails(accessToken, refreshToken, maxResults = 10) {
+function buildNihongoGmailQuery(filter = 'all') {
+  const adminEmail =
+    process.env.GMAIL_SENDER_EMAIL && !process.env.GMAIL_SENDER_EMAIL.startsWith('your_')
+      ? process.env.GMAIL_SENDER_EMAIL.trim()
+      : null;
+
+  if (filter === 'from_admin') {
+    return adminEmail
+      ? `(from:${adminEmail} OR subject:"[NihongoStudy]")`
+      : 'subject:"[NihongoStudy]"';
+  }
+
+  if (filter === 'feedback_sent') {
+    return adminEmail
+      ? `(to:${adminEmail} subject:"[NihongoStudy - Góp ý]")`
+      : 'subject:"[NihongoStudy - Góp ý]"';
+  }
+
+  // Mặc định "all": chỉ lấy thư gửi từ/tới Admin hoặc có tag [NihongoStudy]
+  return adminEmail
+    ? `(from:${adminEmail} OR to:${adminEmail} OR subject:"[NihongoStudy]")`
+    : 'subject:"[NihongoStudy]"';
+}
+
+/**
+ * Đọc danh sách email thuộc phạm vi NihongoStudy từ hộp thư của người dùng đã đăng nhập Google
+ */
+async function listUserEmails(accessToken, refreshToken, maxResults = 10, filter = 'all') {
   const gmail = getUserGmailClient(accessToken, refreshToken);
+  const q = buildNihongoGmailQuery(filter);
+
   const listRes = await gmail.users.messages.list({
     userId: 'me',
     maxResults,
+    q,
   });
 
   const messages = listRes.data.messages || [];

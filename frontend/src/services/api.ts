@@ -166,10 +166,19 @@ export const placementApi = {
 };
 
 export const gmailApi = {
-  getMessages: (maxResults = 10) =>
-    request<{ messages: GmailMessage[] }>(`/gmail/messages?maxResults=${maxResults}`),
+  getAdminInfo: () => request<{ adminEmail: string | null }>('/gmail/admin-info'),
 
-  sendMessage: (payload: { to: string; subject: string; body: string }) =>
+  getMessages: (maxResults = 10, filter: 'all' | 'from_admin' | 'feedback_sent' = 'all') =>
+    request<{ messages: GmailMessage[]; filter: string }>(
+      `/gmail/messages?maxResults=${maxResults}&filter=${filter}`
+    ),
+
+  sendMessage: (payload: {
+    to?: string;
+    subject: string;
+    body: string;
+    mode?: 'feedback' | 'custom';
+  }) =>
     request<{ message: string; gmailMessageId: string }>('/gmail/send', {
       method: 'POST',
       body: JSON.stringify(payload),
