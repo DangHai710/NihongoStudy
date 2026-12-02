@@ -12,26 +12,26 @@ import {
   Home,
   SlidersHorizontal,
 } from 'lucide-react';
-import { authApi, gmailApi, GmailMessage, UserProfile } from '@/services/api';
+import { authApi, gmailApi } from '@/services/api';
 
 export default function DashboardPage() {
   const router = useRouter();
-  const [user, setUser] = useState<UserProfile | null>(null);
+  const [user, setUser] = useState(null);
   const [loadingUser, setLoadingUser] = useState(true);
 
   // Gmail API states
-  const [messages, setMessages] = useState<GmailMessage[]>([]);
-  const [mailFilter, setMailFilter] = useState<'all' | 'from_admin' | 'feedback_sent'>('all');
+  const [messages, setMessages] = useState([]);
+  const [mailFilter, setMailFilter] = useState('all');
   const [loadingMails, setLoadingMails] = useState(false);
-  const [mailError, setMailError] = useState<string | null>(null);
+  const [mailError, setMailError] = useState(null);
 
-  const [adminEmail, setAdminEmail] = useState<string | null>(null);
-  const [sendMode, setSendMode] = useState<'feedback' | 'custom'>('feedback');
+  const [adminEmail, setAdminEmail] = useState(null);
+  const [sendMode, setSendMode] = useState('feedback');
   const [to, setTo] = useState('');
   const [subject, setSubject] = useState('');
   const [body, setBody] = useState('');
   const [sendingMail, setSendingMail] = useState(false);
-  const [sendSuccess, setSendSuccess] = useState<string | null>(null);
+  const [sendSuccess, setSendSuccess] = useState(null);
 
   useEffect(() => {
     async function loadProfile() {
@@ -52,7 +52,7 @@ export default function DashboardPage() {
     loadProfile();
   }, [router]);
 
-  async function handleFetchEmails(filterOverride?: 'all' | 'from_admin' | 'feedback_sent') {
+  async function handleFetchEmails(filterOverride) {
     const activeFilter = filterOverride || mailFilter;
     setLoadingMails(true);
     setMailError(null);
@@ -60,13 +60,13 @@ export default function DashboardPage() {
       const res = await gmailApi.getMessages(10, activeFilter);
       setMessages(res.messages);
     } catch (err) {
-      setMailError((err as Error).message);
+      setMailError((err instanceof Error ? err.message : String(err)));
     } finally {
       setLoadingMails(false);
     }
   }
 
-  async function handleSendEmail(e: React.FormEvent) {
+  async function handleSendEmail(e) {
     e.preventDefault();
     setSendingMail(true);
     setMailError(null);
@@ -83,7 +83,7 @@ export default function DashboardPage() {
       setBody('');
       if (sendMode === 'custom') setTo('');
     } catch (err) {
-      setMailError((err as Error).message);
+      setMailError((err instanceof Error ? err.message : String(err)));
     } finally {
       setSendingMail(false);
     }
@@ -245,7 +245,7 @@ export default function DashboardPage() {
                   key={tabItem.id}
                   type="button"
                   onClick={() => {
-                    const nextFilter = tabItem.id as 'all' | 'from_admin' | 'feedback_sent';
+                    const nextFilter = tabItem.id;
                     setMailFilter(nextFilter);
                     if (user.hasGoogleGmailAccess) handleFetchEmails(nextFilter);
                   }}
@@ -399,3 +399,4 @@ export default function DashboardPage() {
     </div>
   );
 }
+

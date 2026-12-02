@@ -13,7 +13,7 @@
 ## 📁 Cấu trúc thư mục dự án
 
 ```text
-nihongo-study/
+ihongo-study/
 ├── frontend/                 # Next.js 14 (App Router) + Tailwind CSS + Phaser.js
 │   ├── public/assets/        # Hình ảnh Mascot (Mochi, Hana-sensei), âm thanh, icon
 │   └── src/
@@ -25,17 +25,9 @@ nihongo-study/
 │
 ├── backend/                  # Node.js + Express + Prisma ORM
 │   ├── prisma/               # Database schema & seed data (1000 levels, 500 free tests)
-│   └── src/
-│       ├── config/           # Cấu hình Google OAuth, Gmail, Gemini, Ngân Lượng, Push
-│       ├── controllers/      # Xử lý logic request/response
-│       ├── middlewares/      # Auth JWT, Rate limit, Error handler
-│       ├── routes/           # API endpoints
-│       └── services/         # Business logic & tích hợp API bên thứ 3
+│   └── src/                  # Config, controllers, middlewares, routes và services
 │
-├── shared/                   # Dùng chung giữa Frontend & Backend
-│   └── types/                # TypeScript interfaces / constants (JLPT levels, Cooldowns)
-│
-├── docs/                     # Tài liệu thiết kế, hướng dẫn cài đặt API & môi trường
+├── docs/                     # Tài liệu thiết kế và hướng dẫn cấu hình API
 │   └── API_ENV_SETUP.md      # Hướng dẫn chi tiết lấy API key & cấu hình .env
 │
 ├── .gitignore
@@ -49,3 +41,5 @@ nihongo-study/
 1. Xem hướng dẫn chuẩn bị API & biến môi trường tại [`docs/API_ENV_SETUP.md`](./docs/API_ENV_SETUP.md).
 2. Copy `.env.example` thành `.env` (ở `backend/`) và `.env.local` (ở `frontend/`).
 3. Khởi tạo mã nguồn từng phần theo lộ trình.
+
+Frontend và backend hiện dùng JavaScript; các trang frontend dùng JSX trong file `.js` theo cấu hình mặc định của Next.js.

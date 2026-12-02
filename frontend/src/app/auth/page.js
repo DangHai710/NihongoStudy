@@ -6,15 +6,13 @@ import { Mail, Lock, User, ArrowLeft, CheckCircle2, Sparkles, RefreshCw } from '
 import { authApi } from '@/services/api';
 import { HanaMochiIllustration } from '@/components/HanaMochiIllustration';
 
-type AuthStep = 'form' | 'otp';
-type AuthTab = 'login' | 'register';
 
 function AuthContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
 
-  const [tab, setTab] = useState<AuthTab>('login');
-  const [step, setStep] = useState<AuthStep>('form');
+  const [tab, setTab] = useState('login');
+  const [step, setStep] = useState('form');
 
   const [identifier, setIdentifier] = useState(''); // Login bằng Gmail hoặc Username
   const [username, setUsername] = useState('');
@@ -22,14 +20,14 @@ function AuthContent() {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
 
-  const [otpDigits, setOtpDigits] = useState<string[]>(['', '', '', '', '', '']);
-  const otpRefs = useRef<(HTMLInputElement | null)[]>([]);
+  const [otpDigits, setOtpDigits] = useState(['', '', '', '', '', '']);
+  const otpRefs = useRef([]);
   const [resendTimer, setResendTimer] = useState(0);
-  const [devOtpHint, setDevOtpHint] = useState<string | null>(null);
+  const [devOtpHint, setDevOtpHint] = useState(null);
 
   const [loading, setLoading] = useState(false);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [successMsg, setSuccessMsg] = useState<string | null>(null);
+  const [errorMsg, setErrorMsg] = useState(null);
+  const [successMsg, setSuccessMsg] = useState(null);
 
   useEffect(() => {
     const errParam = searchParams.get('error');
@@ -46,7 +44,7 @@ function AuthContent() {
     return () => clearTimeout(t);
   }, [resendTimer]);
 
-  async function handleFormSubmit(e: React.FormEvent) {
+  async function handleFormSubmit(e) {
     e.preventDefault();
     setErrorMsg(null);
     setSuccessMsg(null);
@@ -70,7 +68,7 @@ function AuthContent() {
         router.push(res.user.onboardingCompleted ? '/tree' : '/onboarding');
       }
     } catch (err) {
-      const error = err as Error & { requireOtp?: boolean; email?: string };
+      const error = err instanceof Error ? err : new Error(String(err));
       setErrorMsg(error.message);
       if (error.requireOtp) {
         if (error.email) setEmail(error.email);
@@ -82,7 +80,7 @@ function AuthContent() {
     }
   }
 
-  function handleOtpChange(index: number, value: string) {
+  function handleOtpChange(index, value) {
     if (!/^\d*$/.test(value)) return;
     const next = [...otpDigits];
     next[index] = value.slice(-1);
@@ -93,13 +91,13 @@ function AuthContent() {
     }
   }
 
-  function handleOtpKeyDown(index: number, e: React.KeyboardEvent<HTMLInputElement>) {
+  function handleOtpKeyDown(index, e) {
     if (e.key === 'Backspace' && !otpDigits[index] && index > 0) {
       otpRefs.current[index - 1]?.focus();
     }
   }
 
-  async function handleVerifyOtp(e: React.FormEvent) {
+  async function handleVerifyOtp(e) {
     e.preventDefault();
     const code = otpDigits.join('');
     if (code.length < 6) {
@@ -114,7 +112,7 @@ function AuthContent() {
       localStorage.setItem('nihongo_token', res.token);
       router.push(res.user.onboardingCompleted ? '/tree' : '/onboarding');
     } catch (err) {
-      setErrorMsg((err as Error).message);
+      setErrorMsg((err instanceof Error ? err.message : String(err)));
     } finally {
       setLoading(false);
     }
@@ -130,7 +128,7 @@ function AuthContent() {
       if (res.devOtpHint) setDevOtpHint(res.devOtpHint);
       setResendTimer(60);
     } catch (err) {
-      setErrorMsg((err as Error).message);
+      setErrorMsg((err instanceof Error ? err.message : String(err)));
     } finally {
       setLoading(false);
     }
@@ -493,3 +491,5 @@ export default function AuthPage() {
     </Suspense>
   );
 }
+
+

@@ -1,0 +1,77 @@
+const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
+
+async function request(path, options = {}) {
+  const token = typeof window !== 'undefined' ? localStorage.getItem('nihongo_token') : null;
+  const res = await fetch(`${API_URL}${path}`, {
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...(options.headers || {}),
+    },
+  });
+
+  const data = await res.json();
+  if (!res.ok) {
+    const err = new Error(data.error || 'Có lỗi xảy ra');
+    err.requireOtp = data.requireOtp;
+    err.email = data.email;
+    throw err;
+  }
+
+  return data;
+}
+
+export const authApi = {
+  register: (payload) => request('/auth/register', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  }),
+
+  verifyOtp: (payload) => request('/auth/verify-otp', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  }),
+
+  resendOtp: (payload) => request('/auth/resend-otp', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  }),
+
+  login: (payload) => request('/auth/login', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  }),
+
+  getMe: () => request('/auth/me'),
+  getGoogleLoginUrl: () => `${API_URL}/auth/google`,
+};
+
+export const userApi = {
+  saveOnboarding: (payload) => request('/user/onboarding', {
+    method: 'PATCH',
+    body: JSON.stringify(payload),
+  }),
+
+  getTree: () => request('/user/tree'),
+};
+
+export const placementApi = {
+  getQuestions: (level, count = 100) =>
+    request(`/placement/questions?level=${encodeURIComponent(level)}&count=${count}`),
+
+  submit: (payload) => request('/placement/submit', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  }),
+};
+
+export const gmailApi = {
+  getAdminInfo: () => request('/gmail/admin-info'),
+  getMessages: (maxResults = 10, filter = 'all') =>
+    request(`/gmail/messages?maxResults=${maxResults}&filter=${filter}`),
+  sendMessage: (payload) => request('/gmail/send', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  }),
+};
