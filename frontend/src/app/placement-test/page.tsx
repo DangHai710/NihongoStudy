@@ -13,6 +13,7 @@ import {
   Bot,
 } from 'lucide-react';
 import { placementApi, PlacementQuestion } from '@/services/api';
+import { HanaChatbot } from '@/components/HanaChatbot';
 
 function PlacementTestContent() {
   const router = useRouter();
@@ -29,7 +30,6 @@ function PlacementTestContent() {
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [reviewFilter, setReviewFilter] = useState<'all' | 'wrong' | 'correct'>('all');
-  const [aiHintQuestionId, setAiHintQuestionId] = useState<number | null>(null);
   const [result, setResult] = useState<{
     score: number;
     correctAnswers: number;
@@ -453,22 +453,25 @@ function PlacementTestContent() {
                           <div className="pt-1">
                             <button
                               type="button"
-                              onClick={() =>
-                                setAiHintQuestionId((prev) => (prev === q.id ? null : q.id))
-                              }
+                              onClick={() => {
+                                window.dispatchEvent(
+                                  new CustomEvent('nihongo:ask-hana', {
+                                    detail: {
+                                      prompt: `Giải thích giúp mình nghĩa, cách đọc và cách dùng của "${q.word}" (${q.category} - trình độ ${level}) với!`,
+                                      context: {
+                                        screen: `Placement Test Review (${level})`,
+                                        activeWord: q.word,
+                                        isPlayingOrTesting: false,
+                                      },
+                                    },
+                                  })
+                                );
+                              }}
                               className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#1A6FA8] bg-white border border-[#AED6F1] px-2.5 py-1 rounded-lg hover:bg-[#EBF5FB] transition"
                             >
                               <Bot className="w-3.5 h-3.5" />
                               Hỏi Hana-sensei về câu này
                             </button>
-
-                            {aiHintQuestionId === q.id && (
-                              <div className="mt-2 p-2.5 rounded-xl bg-white border border-[#AED6F1] text-[11px] text-slate-600">
-                                👩‍🏫 <strong>Hana-sensei:</strong> Hãy thử xem lại nghĩa và cách dùng của{' '}
-                                <span className="font-jp font-bold text-slate-800">{q.word}</span>{' '}
-                                (thuộc phần <em>{q.category}</em>). Khi tích hợp Gemini API ở bước tới, bạn có thể chat trực tiếp với mình để hiểu sâu hơn nhé!
-                              </div>
-                            )}
                           </div>
                         )}
                       </div>
@@ -479,6 +482,17 @@ function PlacementTestContent() {
           </div>
         )}
       </div>
+
+      <HanaChatbot
+        context={{
+          screen: `Placement Test ${level}`,
+          activeWord:
+            started && !result && questions[currentIndex]
+              ? questions[currentIndex].word
+              : undefined,
+          isPlayingOrTesting: started && !result,
+        }}
+      />
     </div>
   );
 }

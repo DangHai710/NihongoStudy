@@ -8,13 +8,13 @@ import {
   Lock,
   LogOut,
   Mail,
-  MessageCircle,
   Play,
   RotateCcw,
   SlidersHorizontal,
   Star,
   X,
 } from 'lucide-react';
+import { HanaChatbot } from '@/components/HanaChatbot';
 import {
   LevelProgressItem,
   PlacementAttempt,
@@ -111,7 +111,6 @@ export default function LearningTreePage() {
 
   const [activeZoneId, setActiveZoneId] = useState<string>('Starter');
   const [selectedLevel, setSelectedLevel] = useState<number | null>(null);
-  const [chatOpen, setChatOpen] = useState(false);
 
   useEffect(() => {
     async function loadTree() {
@@ -453,39 +452,14 @@ export default function LearningTreePage() {
         </div>
       )}
 
-      {/* ================= CHATBOT HANA-SENSEI FAB ================= */}
-      <div className="fixed bottom-5 right-5 z-40">
-        {chatOpen && (
-          <div className="mb-3 w-80 bg-white rounded-3xl shadow-2xl border border-[#A8F0C6] overflow-hidden">
-            <div className="gradient-brand p-3.5 text-white flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <span className="text-xl">👩‍🏫</span>
-                <div>
-                  <div className="text-xs font-bold">Hana-sensei AI</div>
-                  <div className="text-[10px] opacity-85">Trợ lý Gemini API</div>
-                </div>
-              </div>
-              <button onClick={() => setChatOpen(false)} className="p-1 hover:bg-white/20 rounded-lg">
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <div className="p-4 text-xs text-slate-600 space-y-2 bg-[#F8FFFE]">
-              <div className="bg-[#E8FBF0] text-[#1A9950] p-3 rounded-2xl rounded-tl-none">
-                &ldquo;Xin chào! Mình là Hana-sensei. Ở bước tiếp theo khi tích hợp Gemini API, bạn có thể hỏi mình giải thích bất kỳ từ vựng hay chữ Kanji nào nhé! 🌸&rdquo;
-              </div>
-            </div>
-          </div>
-        )}
-
-        <button
-          onClick={() => setChatOpen((o) => !o)}
-          className="w-14 h-14 rounded-full gradient-brand text-white shadow-xl hover:scale-105 transition flex items-center justify-center relative"
-          title="Hỏi Hana-sensei"
-        >
-          <MessageCircle className="w-6 h-6" />
-          <span className="absolute -top-1 -right-1 text-base">🐼</span>
-        </button>
-      </div>
+      {/* ================= CHATBOT HANA-SENSEI (GEMINI API) ================= */}
+      <HanaChatbot
+        context={{
+          screen: 'Learning Tree',
+          currentLevel: user.currentLevel,
+          isPlayingOrTesting: false,
+        }}
+      />
     </div>
   );
 }

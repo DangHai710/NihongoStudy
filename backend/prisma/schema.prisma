@@ -44,6 +44,7 @@ model User {
   levelProgresses   LevelProgress[]
   levelProgress     UserLevelProgress[]
   learningAttempts  LearningAttempt[]
+  chatMessages      ChatMessage[]
 }
 
 model OtpCode {
@@ -156,4 +157,17 @@ model UserLevelProgress {
 
   @@unique([userId, levelId])
   @@index([userId, completed])
+}
+
+model ChatMessage {
+  id          String   @id @default(cuid())
+  userId      String
+  role        String   // "user" | "assistant"
+  content     String
+  contextInfo String?  // JSON string (e.g. level, screen)
+  createdAt   DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
 }
