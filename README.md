@@ -43,3 +43,21 @@ ihongo-study/
 3. Khởi tạo mã nguồn từng phần theo lộ trình.
 
 Frontend và backend hiện dùng JavaScript; các trang frontend dùng JSX trong file `.js` theo cấu hình mặc định của Next.js.
+
+### Bài học và cây 1.000 level
+
+Backend có 1.000 level từ N5 đến N1 và kho 15.622 câu hỏi để tạo lượt chơi thay đổi theo từng level. Với database hiện có, chạy trong thư mục `backend/`:
+
+```bash
+npm run prisma:generate
+npm run prisma:learning-migrate
+npm run prisma:seed
+```
+
+Migration học tập chỉ thêm bảng mới, giữ lại dữ liệu người dùng và các bảng cũ. Đăng nhập rồi mở `/dashboard` để chọn level, học từ vựng, làm câu hỏi trắc nghiệm, chơi lại với câu khác và xem lịch sử câu trả lời đúng/sai.
+
+#### Nguồn và giấy phép dữ liệu
+
+Kho từ vựng N5–N1 được lấy từ [OpenJLPT](https://github.com/evanclan/OpenJLPT), gồm dữ liệu JMdict/EDRDG, danh sách JLPT cộng đồng của Jonathan Waller và ví dụ Tatoeba. Tệp nguồn cùng `NOTICE.md` và `LICENSE` được giữ tại `backend/prisma/data/openjlpt/`; dữ liệu OpenJLPT dùng giấy phép CC BY-SA 4.0. Level JLPT là phân loại cộng đồng tham khảo, không phải danh sách chính thức: đơn vị tổ chức JLPT không công bố danh sách từ vựng/kanji/ngữ pháp chính thức hiện hành. Nghĩa và ví dụ trong bộ nguồn là tiếng Anh.
+
+Mỗi câu trả lời được lưu theo tài khoản trong bảng `LearningAttempt`, gồm câu hỏi, lựa chọn người chơi, đáp án chuẩn và kết quả đúng/sai. Lịch sử hiển thị tại dashboard và có thể lọc riêng câu sai.

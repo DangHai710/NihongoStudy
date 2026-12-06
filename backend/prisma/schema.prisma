@@ -42,6 +42,8 @@ model User {
   otpCodes          OtpCode[]
   placementAttempts PlacementAttempt[]
   levelProgresses   LevelProgress[]
+  levelProgress     UserLevelProgress[]
+  learningAttempts  LearningAttempt[]
 }
 
 model OtpCode {
@@ -82,4 +84,76 @@ model LevelProgress {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, levelNumber])
+}
+
+model LearningLevel {
+  id          Int      @id
+  jlpt        String
+  title       String
+  lesson      String
+  vocabulary  String
+  translation String
+  question    String
+  options     String
+  answer      Int
+  explanation String
+  progress    UserLevelProgress[]
+  questions   LearningQuestion[]
+  attempts    LearningAttempt[]
+}
+
+model LearningQuestion {
+  id                 String   @id
+  levelId            Int
+  type               String
+  word               String
+  reading            String
+  meaning            String
+  example            String?
+  exampleTranslation String?
+  prompt             String
+  options            String
+  answer             Int
+  explanation        String
+  level              LearningLevel @relation(fields: [levelId], references: [id], onDelete: Cascade)
+  attempts           LearningAttempt[]
+
+  @@index([levelId, type])
+}
+
+model LearningAttempt {
+  id            String   @id @default(cuid())
+  userId        String
+  levelId       Int
+  questionId    String
+  prompt        String
+  options       String
+  selectedIndex Int
+  selectedText String
+  answerIndex   Int
+  answerText    String
+  correct       Boolean
+  createdAt     DateTime @default(now())
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  level         LearningLevel @relation(fields: [levelId], references: [id], onDelete: Cascade)
+  question      LearningQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([userId, correct, createdAt])
+  @@index([userId, levelId, questionId])
+}
+
+model UserLevelProgress {
+  id          String   @id @default(cuid())
+  userId      String
+  levelId     Int
+  completed   Boolean  @default(false)
+  bestScore   Int      @default(0)
+  attempts    Int      @default(0)
+  completedAt DateTime?
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  level       LearningLevel @relation(fields: [levelId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, levelId])
+  @@index([userId, completed])
 }

@@ -75,3 +75,13 @@ export const gmailApi = {
     body: JSON.stringify(payload),
   }),
 };
+
+export const learningApi = {
+  getTree: () => request('/learning/tree'),
+  getLevel: (id) => request(`/learning/levels/${id}`),
+  submitAnswer: (id, questionId, answer) => request(`/learning/levels/${id}/submit`, {
+    method: 'POST',
+    body: JSON.stringify({ questionId, answer }),
+  }),
+  getHistory: (incorrect = false) => request(`/learning/history?limit=100${incorrect ? '&incorrect=true' : ''}`),
+};

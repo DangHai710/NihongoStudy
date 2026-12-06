@@ -6,6 +6,7 @@ const authRoutes = require('./routes/auth.routes');
 const gmailRoutes = require('./routes/gmail.routes');
 const userRoutes = require('./routes/user.routes');
 const placementRoutes = require('./routes/placement.routes');
+const learningRoutes = require('./routes/learning.routes');
 
 const app = express();
 const FRONTEND_URL = process.env.FRONTEND_URL || 'http://localhost:3000';
@@ -26,6 +27,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/gmail', gmailRoutes);
 app.use('/api/user', userRoutes);
 app.use('/api/placement', placementRoutes);
+app.use('/api/learning', learningRoutes);
 
 // Global error handler
 app.use((err, req, res, next) => {

@@ -7,7 +7,9 @@
     "dev": "node ./node_modules/nodemon/bin/nodemon.js src/index.js",
     "start": "node src/index.js",
     "prisma:generate": "node ./node_modules/prisma/build/index.js generate",
-    "prisma:push": "node ./node_modules/prisma/build/index.js db push"
+    "prisma:push": "node ./node_modules/prisma/build/index.js db push",
+    "prisma:learning-migrate": "node ./node_modules/prisma/build/index.js db execute --file prisma/learning-migration.sql",
+    "prisma:seed": "node prisma/seed.js"
   },
   "dependencies": {
     "@prisma/client": "^5.22.0",
