@@ -87,3 +87,29 @@ export const placementApi: {
     user: UserProfile;
   }>;
 };
+
+export interface ChatMessageItem {
+  id: string;
+  role: 'user' | 'assistant';
+  content: string;
+  createdAt: string;
+}
+
+export const chatApi: {
+  getHistory: () => Promise<{ messages: ChatMessageItem[] }>;
+  sendMessage: (
+    message: string,
+    context?: {
+      screen?: string;
+      currentLevel?: number;
+      activeWord?: string;
+      isPlayingOrTesting?: boolean;
+    }
+  ) => Promise<{
+    reply: string;
+    provider: string;
+    userMessage: ChatMessageItem;
+    assistantMessage: ChatMessageItem;
+  }>;
+  clearHistory: () => Promise<{ message: string }>;
+};

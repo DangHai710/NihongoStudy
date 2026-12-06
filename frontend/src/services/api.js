@@ -85,3 +85,16 @@ export const learningApi = {
   }),
   getHistory: (incorrect = false) => request(`/learning/history?limit=100${incorrect ? '&incorrect=true' : ''}`),
 };
+
+export const chatApi = {
+  getHistory: () => request('/chat/history'),
+  sendMessage: (message, context = {}) =>
+    request('/chat/message', {
+      method: 'POST',
+      body: JSON.stringify({ message, context }),
+    }),
+  clearHistory: () =>
+    request('/chat/history', {
+      method: 'DELETE',
+    }),
+};

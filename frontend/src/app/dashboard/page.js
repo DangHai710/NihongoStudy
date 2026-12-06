@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowRight, BookOpen, Check, CircleHelp, Flame, LockKeyhole, LogOut, RotateCcw, Sparkles, Star, Trophy, X, History as HistoryIcon } from 'lucide-react';
 import { authApi, learningApi } from '@/services/api';
+import { HanaChatbot } from '@/components/HanaChatbot';
 
 const jlptBands = [
   { name: 'N5', range: [1, 200], color: 'from-emerald-400 to-green-600', soft: 'bg-emerald-50 text-emerald-700', icon: '🌱' },
@@ -186,5 +187,12 @@ export default function DashboardPage() {
       <footer className="mt-8 space-y-1 text-center text-[10px] font-semibold text-slate-300"><p>がんばって！ · Kiên trì mỗi ngày, tiến bộ mỗi ngày 🌱</p><p>Dữ liệu từ <a className="underline hover:text-slate-500" href="https://github.com/evanclan/OpenJLPT" target="_blank" rel="noreferrer">OpenJLPT</a> · CC BY-SA 4.0 · JLPT levels là phân loại tham khảo</p></footer>
     </div>
     {selectedLevel && <StudyModal level={selectedLevel} onClose={() => setSelectedLevel(null)} onComplete={finishLevel} />}
+    <HanaChatbot
+      context={{
+        screen: 'Dashboard',
+        currentLevel: user?.currentLevel || 1,
+        isPlayingOrTesting: Boolean(selectedLevel),
+      }}
+    />
   </main>;
 }
