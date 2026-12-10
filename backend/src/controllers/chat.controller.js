@@ -15,10 +15,27 @@ async function getHistory(req, res, next) {
   }
 }
 
+function canUseGeminiModel(tier, requestedModel) {
+  if (!requestedModel || requestedModel === 'gemini-2.5-flash') return true;
+  if (requestedModel === 'gemini-2.0-flash') {
+    return ['ai_flash', 'pro_monthly', 'pro_yearly'].includes(tier);
+  }
+  if (requestedModel === 'gemini-2.5-pro') {
+    return ['pro_monthly', 'pro_yearly'].includes(tier);
+  }
+  return false;
+}
+
 async function sendMessage(req, res, next) {
   try {
-    const { message, context } = req.body;
+    const { message, context, model } = req.body;
     const trimmed = String(message || '').trim();
+
+    if (!canUseGeminiModel(req.user.subscriptionTier, model)) {
+      return res.status(403).json({
+        error: `Model ${model} yêu cầu nâng cấp gói tháng qua Ngân Lượng.`,
+      });
+    }
 
     if (!trimmed) {
       return res.status(400).json({ error: 'Vui lòng nhập nội dung câu hỏi cho Hana-sensei.' });
@@ -44,6 +61,7 @@ async function sendMessage(req, res, next) {
       message: trimmed,
       history: orderedHistory,
       context: mergedContext,
+      model,
     });
 
     const contextJson = context ? JSON.stringify(context) : null;
@@ -89,8 +107,23 @@ async function clearHistory(req, res, next) {
   }
 }
 
+async function evaluatePronunciation(req, res, next) {
+  try {
+    const { targetWord, targetReading, spokenText } = req.body;
+    const result = await geminiService.evaluatePronunciation({
+      targetWord,
+      targetReading,
+      spokenText,
+    });
+    res.json(result);
+  } catch (err) {
+    next(err);
+  }
+}
+
 module.exports = {
   getHistory,
   sendMessage,
   clearHistory,
+  evaluatePronunciation,
 };

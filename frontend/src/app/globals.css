@@ -8,6 +8,11 @@
   body {
     font-family: 'Be Vietnam Pro', sans-serif;
   }
+
+  html.dark body {
+    background-color: #0f172a;
+    color: #e2e8f0;
+  }
 }
 
 .gradient-brand {
@@ -18,4 +23,146 @@
   background: linear-gradient(135deg, #2ECC71 0%, #3498DB 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
+}
+
+/* ================= HANA & MOCHI ANIMATIONS ================= */
+@keyframes mochiWalkIn {
+  0% {
+    transform: translateX(95px) translateY(0px) rotate(0deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  25% {
+    transform: translateX(70px) translateY(-5px) rotate(-4deg);
+  }
+  45% {
+    transform: translateX(48px) translateY(0px) rotate(4deg);
+  }
+  65% {
+    transform: translateX(26px) translateY(-5px) rotate(-4deg);
+  }
+  85% {
+    transform: translateX(8px) translateY(0px) rotate(3deg);
+  }
+  100% {
+    transform: translateX(0px) translateY(0px) rotate(0deg);
+    opacity: 1;
+  }
+}
+
+@keyframes mochiIdleBounce {
+  0%, 100% {
+    transform: translateY(0px) scaleY(1);
+  }
+  50% {
+    transform: translateY(-4px) scaleY(1.02);
+  }
+}
+
+@keyframes mochiWaveArm {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(-18deg);
+  }
+}
+
+@keyframes mochiBubblePop {
+  0% {
+    opacity: 0;
+    transform: scale(0.7) translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0px);
+  }
+}
+
+@keyframes hanaFanSway {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(-4deg);
+  }
+}
+
+.animate-mochi-walk {
+  animation: mochiWalkIn 1.6s ease-out forwards;
+}
+
+.animate-mochi-idle {
+  animation: mochiIdleBounce 2.2s ease-in-out 1.6s infinite;
+}
+
+.animate-mochi-wave {
+  transform-box: fill-box;
+  transform-origin: bottom right;
+  animation: mochiWaveArm 1.4s ease-in-out 1.7s infinite;
+}
+
+.animate-mochi-bubble {
+  opacity: 0;
+  animation: mochiBubblePop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) 1.55s forwards;
+}
+
+.animate-hana-fan {
+  transform-box: fill-box;
+  transform-origin: bottom left;
+  animation: hanaFanSway 3s ease-in-out infinite;
+}
+
+/* ================= BAMBOO FOREST WIND ANIMATIONS ================= */
+@keyframes bambooSwaySlow {
+  0%, 100% {
+    transform: rotate(-1.2deg);
+  }
+  50% {
+    transform: rotate(1.6deg);
+  }
+}
+
+@keyframes bambooSwayGentle {
+  0%, 100% {
+    transform: rotate(1deg);
+  }
+  50% {
+    transform: rotate(-1.8deg);
+  }
+}
+
+@keyframes bambooLeafDrift {
+  0% {
+    transform: translateY(-10px) translateX(0px) rotate(0deg);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.7;
+  }
+  80% {
+    opacity: 0.6;
+  }
+  100% {
+    transform: translateY(140px) translateX(-45px) rotate(45deg);
+    opacity: 0;
+  }
+}
+
+.animate-bamboo-slow {
+  transform-box: view-box;
+  transform-origin: bottom center;
+  animation: bambooSwaySlow 6.5s ease-in-out infinite;
+}
+
+.animate-bamboo-gentle {
+  transform-box: view-box;
+  transform-origin: bottom center;
+  animation: bambooSwayGentle 5.2s ease-in-out infinite;
+}
+
+.animate-leaf-drift {
+  animation: bambooLeafDrift 9s linear infinite;
 }

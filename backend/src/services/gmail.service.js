@@ -83,6 +83,51 @@ async function sendOtpEmail(toEmail, userName, otpCode) {
 }
 
 /**
+ * Gửi email nhắc nhở học tập theo lịch đã cài của người dùng
+ */
+async function sendStudyReminderEmail(toEmail, userName, studyTimeSlot) {
+  const subject = `[NihongoStudy] Đến giờ học tiếng Nhật rồi ${userName} ơi! 🐼`;
+  const htmlBody = `
+    <div style="font-family: Arial, sans-serif; max-width: 520px; margin: 0 auto; border: 1px solid #A8F0C6; border-radius: 16px; overflow: hidden;">
+      <div style="background: linear-gradient(135deg, #2ECC71, #3498DB); padding: 20px; text-align: center; color: #ffffff;">
+        <h2 style="margin: 0;">🐼 NihongoStudy — Nhắc nhở học tập</h2>
+      </div>
+      <div style="padding: 24px; background: #ffffff; color: #1f2937;">
+        <p>Xin chào <strong>${userName}</strong>,</p>
+        <p>Đã đến khung giờ học bạn đã đặt (<strong>${studyTimeSlot || 'hôm nay'}</strong>). Mochi và Hana-sensei đang chờ bạn trên Cây học 1000 Level đó! 🌸</p>
+        <p style="margin-top: 16px;">Chỉ cần 5–10 phút mỗi ngày để giữ vững chuỗi Streak của bạn nhé!</p>
+      </div>
+    </div>
+  `;
+
+  const hasValidGoogleConfig =
+    process.env.GMAIL_REFRESH_TOKEN &&
+    !process.env.GMAIL_REFRESH_TOKEN.startsWith('your_') &&
+    process.env.GOOGLE_CLIENT_ID &&
+    !process.env.GOOGLE_CLIENT_ID.startsWith('your_');
+
+  if (!hasValidGoogleConfig) {
+    console.log(`\n[DEV MODE - STUDY REMINDER] To: ${toEmail} | Slot: ${studyTimeSlot}\n`);
+    return { sentVia: 'console-dev' };
+  }
+
+  const gmail = getSystemGmailClient();
+  const raw = buildRawEmail({
+    from: process.env.GMAIL_SENDER_EMAIL,
+    to: toEmail,
+    subject,
+    htmlBody,
+  });
+
+  await gmail.users.messages.send({
+    userId: 'me',
+    requestBody: { raw },
+  });
+
+  return { sentVia: 'gmail-api' };
+}
+
+/**
  * Tạo chuỗi query `q` cho Gmail API để CHỈ lấy các thư liên quan tới NihongoStudy
  * (thư từ Admin/hệ thống gửi về hoặc thư góp ý user gửi tới Admin),
  * tuyệt đối không đọc thư cá nhân bên ngoài của người dùng.
@@ -175,6 +220,7 @@ async function sendUserEmail(accessToken, refreshToken, { to, subject, body }) {
 
 module.exports = {
   sendOtpEmail,
+  sendStudyReminderEmail,
   listUserEmails,
   sendUserEmail,
 };

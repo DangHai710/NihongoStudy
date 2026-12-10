@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -37,66 +37,66 @@ const ZONES: ZoneConfig[] = [
   {
     id: 'Starter',
     name: 'Starter Zone',
-    jp: 'あいうえお',
+    jp: 'ã‚ã„ã†ãˆãŠ',
     start: 1,
     end: 50,
     badgeColor: 'bg-[#E8FBF0] text-[#1A9950] border-[#A8F0C6]',
     bgGradient: 'from-[#E8FBF0]/80 to-white',
-    desc: 'Bảng chữ cái Hiragana, Katakana & chào hỏi cơ bản',
+    desc: 'Báº£ng chá»¯ cÃ¡i Hiragana, Katakana & chÃ o há»i cÆ¡ báº£n',
   },
   {
     id: 'N5',
     name: 'JLPT N5',
-    jp: '初級 N5',
+    jp: 'åˆç´š N5',
     start: 51,
     end: 200,
     badgeColor: 'bg-[#E8FBF0] text-[#1A9950] border-[#2ECC71]',
     bgGradient: 'from-[#E8FBF0] to-[#EBF5FB]',
-    desc: '800 từ vựng N5 & ngữ pháp sơ cấp',
+    desc: '800 tá»« vá»±ng N5 & ngá»¯ phÃ¡p sÆ¡ cáº¥p',
   },
   {
     id: 'N4',
     name: 'JLPT N4',
-    jp: '基礎 N4',
+    jp: 'åŸºç¤Ž N4',
     start: 201,
     end: 400,
     badgeColor: 'bg-[#EBF5FB] text-[#1A6FA8] border-[#AED6F1]',
     bgGradient: 'from-[#EBF5FB] to-[#F8FFFE]',
-    desc: '1.500 từ vựng, Kanji & ngữ pháp N4',
+    desc: '1.500 tá»« vá»±ng, Kanji & ngá»¯ phÃ¡p N4',
   },
   {
     id: 'N3',
     name: 'JLPT N3',
-    jp: '中級 N3',
+    jp: 'ä¸­ç´š N3',
     start: 401,
     end: 600,
     badgeColor: 'bg-purple-50 text-purple-700 border-purple-200',
     bgGradient: 'from-purple-50/60 to-[#EBF5FB]/50',
-    desc: '3.750 từ vựng, đọc hiểu & nghe N3',
+    desc: '3.750 tá»« vá»±ng, Ä‘á»c hiá»ƒu & nghe N3',
   },
   {
     id: 'N2',
     name: 'JLPT N2',
-    jp: '上級 N2',
+    jp: 'ä¸Šç´š N2',
     start: 601,
     end: 800,
     badgeColor: 'bg-amber-50 text-amber-700 border-amber-200',
     bgGradient: 'from-amber-50/50 to-[#F8FFFE]',
-    desc: '6.000 từ vựng & cấu trúc nâng cao N2',
+    desc: '6.000 tá»« vá»±ng & cáº¥u trÃºc nÃ¢ng cao N2',
   },
   {
     id: 'N1',
     name: 'JLPT N1',
-    jp: '達人 N1',
+    jp: 'é”äºº N1',
     start: 801,
     end: 1000,
     badgeColor: 'bg-rose-50 text-rose-700 border-rose-200',
     bgGradient: 'from-rose-50/50 to-amber-50/30',
-    desc: 'Đỉnh cao N1 — văn học, tin tức & kinh doanh',
+    desc: 'Äá»‰nh cao N1 â€” vÄƒn há»c, tin tá»©c & kinh doanh',
   },
 ];
 
-// Tạo độ lệch ngang (zigzag) giống Candy Crush
+// Táº¡o Ä‘á»™ lá»‡ch ngang (zigzag) giá»‘ng Candy Crush
 function getZigzagOffset(index: number): number {
   const pattern = [0, 52, 84, 52, 0, -52, -84, -52];
   return pattern[index % pattern.length];
@@ -108,6 +108,7 @@ export default function LearningTreePage() {
   const [progressMap, setProgressMap] = useState<Record<number, LevelProgressItem>>({});
   const [attempts, setAttempts] = useState<PlacementAttempt[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   const [activeZoneId, setActiveZoneId] = useState<string>('Starter');
   const [selectedLevel, setSelectedLevel] = useState<number | null>(null);
@@ -117,6 +118,7 @@ export default function LearningTreePage() {
       const token = localStorage.getItem('nihongo_token');
       if (!token) {
         router.replace('/auth');
+        setLoading(false);
         return;
       }
       try {
@@ -130,14 +132,18 @@ export default function LearningTreePage() {
         });
         setProgressMap(map);
 
-        // Tự động mở đúng zone chứa currentLevel
+        // Tá»± Ä‘á»™ng má»Ÿ Ä‘Ãºng zone chá»©a currentLevel
         const currentZone = ZONES.find(
           (z) => res.user.currentLevel >= z.start && res.user.currentLevel <= z.end
         );
         if (currentZone) setActiveZoneId(currentZone.id);
-      } catch {
-        localStorage.removeItem('nihongo_token');
-        router.replace('/auth');
+      } catch (error) {
+        if (error.status === 401) {
+          localStorage.removeItem('nihongo_token');
+          router.replace('/auth?error=session_expired');
+          return;
+        }
+        setLoadError(error instanceof Error ? error.message : 'Không tải được dữ liệu cây học tập.');
       } finally {
         setLoading(false);
       }
@@ -163,36 +169,46 @@ export default function LearningTreePage() {
     router.replace('/auth');
   }
 
-  if (loading) {
+  if (loading && !user) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#F8FFFE]">
         <div className="text-center space-y-2">
-          <div className="text-5xl animate-bounce">🐼</div>
-          <p className="text-xs font-semibold text-slate-500">Đang dựng cây học 1000 level...</p>
+          <div className="text-5xl animate-bounce">ðŸ¼</div>
+          <p className="text-xs font-semibold text-slate-500">Äang dá»±ng cÃ¢y há»c 1000 level...</p>
         </div>
       </div>
     );
   }
 
-  if (!user) return null;
+  if (!user) {
+    return (
+      <main className="flex min-h-screen items-center justify-center p-5">
+        <section role="alert" className="max-w-md rounded-3xl border border-rose-200 bg-white p-7 text-center shadow-xl">
+          <h1 className="text-xl font-black text-slate-800">Chưa tải được cây học tập</h1>
+          <p className="mt-3 text-sm leading-relaxed text-slate-600">{loadError || 'Đang xác minh phiên đăng nhập. Nếu trang không tự chuyển, hãy thử tải lại.'}</p>
+          <button onClick={() => window.location.reload()} className="mt-5 rounded-xl bg-emerald-600 px-5 py-3 text-sm font-bold text-white">Thử lại</button>
+        </section>
+      </main>
+    );
+  }
 
   const activeCooldown = attempts.find(
     (a) => a.canRetryAt && new Date(a.canRetryAt) > new Date()
   );
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-[#E8FBF0] via-[#F8FFFE] to-[#EBF5FB] pb-24">
+    <div className="min-h-screen bg-transparent pb-24">
       {/* ================= TOP NAVBAR ================= */}
       <header className="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-[#A8F0C6]/70 shadow-sm">
         <div className="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <span className="text-2xl">🐼</span>
+            <span className="text-2xl">ðŸ¼</span>
             <div>
               <h1 className="font-game font-black text-lg gradient-brand-text leading-none">
                 NihongoStudy
               </h1>
               <span className="text-[10px] text-slate-400 font-semibold">
-                Cây học 1000 Level · {user.name}
+                CÃ¢y há»c 1000 Level Â· {user.name}
               </span>
             </div>
           </div>
@@ -209,9 +225,9 @@ export default function LearningTreePage() {
             </div>
 
             <button
-              onClick={() => router.push('/dashboard')}
+              onClick={() => router.push('/gmail')}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#EBF5FB] text-[#1A6FA8] hover:bg-[#AED6F1]/50 text-xs font-bold transition"
-              title="Check & Gửi Gmail API"
+              title="Check & Gá»­i Gmail API"
             >
               <Mail className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Gmail API</span>
@@ -220,7 +236,7 @@ export default function LearningTreePage() {
             <button
               onClick={() => router.push('/onboarding')}
               className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 transition"
-              title="Cài đặt lộ trình / Lịch học"
+              title="CÃ i Ä‘áº·t lá»™ trÃ¬nh / Lá»‹ch há»c"
             >
               <SlidersHorizontal className="w-4 h-4" />
             </button>
@@ -228,7 +244,7 @@ export default function LearningTreePage() {
             <button
               onClick={handleLogout}
               className="p-2 rounded-xl bg-slate-100 hover:bg-red-50 hover:text-red-600 text-slate-600 transition"
-              title="Đăng xuất"
+              title="ÄÄƒng xuáº¥t"
             >
               <LogOut className="w-4 h-4" />
             </button>
@@ -255,7 +271,7 @@ export default function LearningTreePage() {
                 {!isUnlocked && <Lock className="w-3 h-3" />}
                 <span>{z.id}</span>
                 <span className="opacity-75 text-[10px]">
-                  ({z.start}–{z.end})
+                  ({z.start}â€“{z.end})
                 </span>
               </button>
             );
@@ -276,7 +292,7 @@ export default function LearningTreePage() {
                 {activeZone.jp}
               </span>
               <span className="text-xs font-semibold text-slate-500">
-                Level {activeZone.start} – {activeZone.end}
+                Level {activeZone.start} â€“ {activeZone.end}
               </span>
             </div>
             <h2 className="font-game text-xl font-black text-slate-800 mt-1">
@@ -290,7 +306,7 @@ export default function LearningTreePage() {
               onClick={() => router.push(`/placement-test?level=${activeZone.id}`)}
               className="px-4 py-2 rounded-xl bg-white border border-[#3498DB] text-[#1A6FA8] text-xs font-bold hover:bg-[#EBF5FB] transition shadow-sm"
             >
-              🎯 Thi xếp lớp {activeZone.id}
+              ðŸŽ¯ Thi xáº¿p lá»›p {activeZone.id}
             </button>
           )}
         </div>
@@ -298,8 +314,8 @@ export default function LearningTreePage() {
         {activeCooldown && activeCooldown.canRetryAt && (
           <div className="rounded-2xl bg-amber-50 border border-amber-200 p-3.5 text-xs text-amber-800 flex items-center justify-between gap-3">
             <span>
-              ⏳ Bạn đang trong thời gian chờ thi lại <strong>{activeCooldown.jlptLevel}</strong> (đến{' '}
-              {new Date(activeCooldown.canRetryAt).toLocaleDateString('vi-VN')}). Hãy ôn tập trên cây học nhé!
+              â³ Báº¡n Ä‘ang trong thá»i gian chá» thi láº¡i <strong>{activeCooldown.jlptLevel}</strong> (Ä‘áº¿n{' '}
+              {new Date(activeCooldown.canRetryAt).toLocaleDateString('vi-VN')}). HÃ£y Ã´n táº­p trÃªn cÃ¢y há»c nhÃ©!
             </span>
           </div>
         )}
@@ -325,9 +341,9 @@ export default function LearningTreePage() {
                   {/* Mochi companion sitting next to current level */}
                   {isCurrent && (
                     <div className="absolute -left-14 flex flex-col items-center animate-bounce pointer-events-none">
-                      <span className="text-3xl">🐼</span>
+                      <span className="text-3xl">ðŸ¼</span>
                       <span className="text-[9px] font-bold bg-[#2ECC71] text-white px-1.5 py-0.5 rounded-full shadow">
-                        Đang học
+                        Äang há»c
                       </span>
                     </div>
                   )}
@@ -401,8 +417,8 @@ export default function LearningTreePage() {
               </div>
               <div>
                 <div className="text-xs font-bold text-[#1A6FA8]">
-                  {activeZone.name} ·{' '}
-                  {selectedLevel % 20 === 0 ? '🔥 Boss Level (20 câu)' : 'Bài học tiêu chuẩn'}
+                  {activeZone.name} Â·{' '}
+                  {selectedLevel % 20 === 0 ? 'ðŸ”¥ Boss Level (20 cÃ¢u)' : 'BÃ i há»c tiÃªu chuáº©n'}
                 </div>
                 <h3 className="font-bold text-slate-800 text-base">
                   Level {selectedLevel}
@@ -412,23 +428,23 @@ export default function LearningTreePage() {
 
             {selectedLevel > user.currentLevel && !user.unlockedZones.includes(activeZone.id) ? (
               <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-600 space-y-2">
-                <p className="font-semibold">🔒 Level này chưa được mở khóa.</p>
+                <p className="font-semibold">ðŸ”’ Level nÃ y chÆ°a Ä‘Æ°á»£c má»Ÿ khÃ³a.</p>
                 <p>
-                  Hoàn thành Level {selectedLevel - 1} hoặc thi xếp lớp <strong>{activeZone.id}</strong> để mở khóa nhanh!
+                  HoÃ n thÃ nh Level {selectedLevel - 1} hoáº·c thi xáº¿p lá»›p <strong>{activeZone.id}</strong> Ä‘á»ƒ má»Ÿ khÃ³a nhanh!
                 </p>
               </div>
             ) : (
               <div className="space-y-3">
                 <div className="p-3 rounded-2xl bg-[#E8FBF0] text-xs text-[#1A9950] font-medium">
                   {selectedLevel < user.currentLevel || user.unlockedZones.includes(activeZone.id)
-                    ? '✅ Bạn đã mở khóa level này — có thể chơi lại (Replay) để luyện tập bất kỳ lúc nào!'
-                    : '🔥 Đây là chặng hiện tại của bạn. Cố lên nhé!'}
+                    ? 'âœ… Báº¡n Ä‘Ã£ má»Ÿ khÃ³a level nÃ y â€” cÃ³ thá»ƒ chÆ¡i láº¡i (Replay) Ä‘á»ƒ luyá»‡n táº­p báº¥t ká»³ lÃºc nÃ o!'
+                    : 'ðŸ”¥ ÄÃ¢y lÃ  cháº·ng hiá»‡n táº¡i cá»§a báº¡n. Cá»‘ lÃªn nhÃ©!'}
                 </div>
                 <button
                   type="button"
                   onClick={() => {
                     alert(
-                      `Level ${selectedLevel} sẵn sàng! Ở bước tiếp theo chúng ta sẽ xây dựng màn chơi Level Play & 4 Mini Games hồi sinh.`
+                      `Level ${selectedLevel} sáºµn sÃ ng! á»ž bÆ°á»›c tiáº¿p theo chÃºng ta sáº½ xÃ¢y dá»±ng mÃ n chÆ¡i Level Play & 4 Mini Games há»“i sinh.`
                     );
                     setSelectedLevel(null);
                   }}
@@ -437,12 +453,12 @@ export default function LearningTreePage() {
                   {selectedLevel < user.currentLevel ? (
                     <>
                       <RotateCcw className="w-4 h-4" />
-                      Chơi lại (Replay) Level {selectedLevel}
+                      ChÆ¡i láº¡i (Replay) Level {selectedLevel}
                     </>
                   ) : (
                     <>
                       <Play className="w-4 h-4" />
-                      Bắt đầu Level {selectedLevel}
+                      Báº¯t Ä‘áº§u Level {selectedLevel}
                     </>
                   )}
                 </button>
@@ -463,3 +479,4 @@ export default function LearningTreePage() {
     </div>
   );
 }
+

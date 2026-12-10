@@ -35,6 +35,10 @@ function AuthContent() {
       setErrorMsg('Bạn đã hủy đăng nhập Google.');
     } else if (errParam === 'google_auth_failed') {
       setErrorMsg('Đăng nhập Google thất bại. Vui lòng kiểm tra cấu hình Google OAuth trong backend/.env.');
+    } else if (errParam === 'backend_unavailable') {
+      setErrorMsg('Không kết nối được backend tại localhost:5000. Hãy khởi động backend rồi thử lại.');
+    } else if (errParam === 'session_expired') {
+      setErrorMsg('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.');
     }
   }, [searchParams]);
 
@@ -65,7 +69,7 @@ function AuthContent() {
       } else {
         const res = await authApi.login({ identifier, password });
         localStorage.setItem('nihongo_token', res.token);
-        router.push(res.user.onboardingCompleted ? '/tree' : '/onboarding');
+        router.push('/dashboard');
       }
     } catch (err) {
       const error = err instanceof Error ? err : new Error(String(err));
@@ -110,7 +114,7 @@ function AuthContent() {
     try {
       const res = await authApi.verifyOtp({ email, code });
       localStorage.setItem('nihongo_token', res.token);
-      router.push(res.user.onboardingCompleted ? '/tree' : '/onboarding');
+      router.push('/dashboard');
     } catch (err) {
       setErrorMsg((err instanceof Error ? err.message : String(err)));
     } finally {
@@ -135,7 +139,7 @@ function AuthContent() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#E8FBF0] via-[#F8FFFE] to-[#EBF5FB] flex items-center justify-center p-4 relative overflow-hidden">
+    <div className="min-h-screen bg-transparent flex items-center justify-center p-4 relative overflow-hidden">
       {/* Decorative blobs */}
       <div className="absolute -top-24 -right-24 w-80 h-80 rounded-full bg-[#2ECC71]/15 blur-3xl pointer-events-none" />
       <div className="absolute -bottom-24 -left-24 w-80 h-80 rounded-full bg-[#3498DB]/15 blur-3xl pointer-events-none" />
