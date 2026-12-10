@@ -17,10 +17,15 @@ function AuthCallbackContent() {
       }
       localStorage.setItem('nihongo_token', token);
       try {
-        const { user } = await authApi.getMe();
-        router.replace(user.onboardingCompleted ? '/tree' : '/onboarding');
-      } catch {
-        router.replace('/onboarding');
+        await authApi.getMe();
+        router.replace('/dashboard');
+      } catch (error) {
+        if (error.status === 401) {
+          localStorage.removeItem('nihongo_token');
+          router.replace('/auth?error=session_expired');
+          return;
+        }
+        router.replace('/auth?error=backend_unavailable');
       }
     }
     finishGoogleLogin();

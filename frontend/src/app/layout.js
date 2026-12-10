@@ -1,4 +1,5 @@
 import './globals.css';
+import { BambooForestBackground } from '@/components/BambooForestBackground';
 
 export const metadata = {
   title: 'NihongoStudy — Học tiếng Nhật cùng Mochi & Hana',
@@ -8,7 +9,8 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="vi">
-      <body className="min-h-screen bg-[#F8FFFE] text-slate-800 antialiased">
+      <body className="min-h-screen bg-transparent text-slate-800 antialiased relative">
+        <BambooForestBackground />
         {children}
       </body>
     </html>

@@ -11,9 +11,10 @@ async function request(path, options = {}) {
     },
   });
 
-  const data = await res.json();
+  const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    const err = new Error(data.error || 'Có lỗi xảy ra');
+    const err = new Error(data.error || `Yêu cầu thất bại (${res.status})`);
+    err.status = res.status;
     err.requireOtp = data.requireOtp;
     err.email = data.email;
     throw err;
@@ -54,6 +55,7 @@ export const userApi = {
   }),
 
   getTree: () => request('/user/tree'),
+  sendTestReminder: () => request('/user/test-reminder', { method: 'POST' }),
 };
 
 export const placementApi = {
@@ -79,22 +81,55 @@ export const gmailApi = {
 export const learningApi = {
   getTree: () => request('/learning/tree'),
   getLevel: (id) => request(`/learning/levels/${id}`),
-  submitAnswer: (id, questionId, answer) => request(`/learning/levels/${id}/submit`, {
-    method: 'POST',
-    body: JSON.stringify({ questionId, answer }),
-  }),
-  getHistory: (incorrect = false) => request(`/learning/history?limit=100${incorrect ? '&incorrect=true' : ''}`),
+  submitAnswer: (id, questionId, answer) =>
+    request(`/learning/levels/${id}/submit`, {
+      method: 'POST',
+      body: JSON.stringify({ questionId, answer }),
+    }),
+  completeLevel: (id, payload) =>
+    request(`/learning/levels/${id}/complete`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  rewardMinigame: (xp = 15) =>
+    request('/learning/minigame/reward', {
+      method: 'POST',
+      body: JSON.stringify({ xp }),
+    }),
+  getDictionary: (jlpt = 'ALL', q = '') =>
+    request(`/learning/dictionary?jlpt=${encodeURIComponent(jlpt)}&q=${encodeURIComponent(q)}`),
+  getLeaderboard: () => request('/learning/leaderboard'),
+  getHistory: (incorrect = false) =>
+    request(`/learning/history?limit=100${incorrect ? '&incorrect=true' : ''}`),
 };
 
 export const chatApi = {
   getHistory: () => request('/chat/history'),
-  sendMessage: (message, context = {}) =>
+  sendMessage: (message, context = {}, model = 'gemini-2.5-flash') =>
     request('/chat/message', {
       method: 'POST',
-      body: JSON.stringify({ message, context }),
+      body: JSON.stringify({ message, context, model }),
     }),
   clearHistory: () =>
     request('/chat/history', {
       method: 'DELETE',
+    }),
+  evaluatePronunciation: (payload) =>
+    request('/chat/evaluate-pronunciation', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+};
+
+export const paymentApi = {
+  checkoutNganLuong: (planId, paymentMethod = 'NL') =>
+    request('/payment/nganluong/checkout', {
+      method: 'POST',
+      body: JSON.stringify({ planId, paymentMethod }),
+    }),
+  confirmNganLuong: (planId, orderCode) =>
+    request('/payment/nganluong/confirm', {
+      method: 'POST',
+      body: JSON.stringify({ planId, orderCode }),
     }),
 };

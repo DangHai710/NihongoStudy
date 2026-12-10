@@ -58,20 +58,22 @@ const SAMPLE_QUESTIONS = {
 async function getQuestions(req, res, next) {
   try {
     const level = (req.query.level || 'N5').toUpperCase();
-    const count = Math.min(Number(req.query.count) || 100, 100);
+    const count = Math.min(Number(req.query.count) || 50, 100);
 
-    // Kiểm tra cooldown nếu user vừa trượt cấp này gần đây
-    const latestAttempt = await prisma.placementAttempt.findFirst({
-      where: { userId: req.user.id, jlptLevel: level },
-      orderBy: { attemptedAt: 'desc' },
-    });
-
-    if (latestAttempt && latestAttempt.canRetryAt && latestAttempt.canRetryAt > new Date()) {
-      return res.status(403).json({
-        error: `Bạn đang trong thời gian chờ thi lại ${level}.`,
-        canRetryAt: latestAttempt.canRetryAt,
-        suggestedLowerLevel: LOWER_LEVEL_SUGGESTION[level],
+    // Kiểm tra cooldown nếu user đã đăng nhập và vừa trượt cấp này gần đây
+    if (req.user) {
+      const latestAttempt = await prisma.placementAttempt.findFirst({
+        where: { userId: req.user.id, jlptLevel: level },
+        orderBy: { attemptedAt: 'desc' },
       });
+
+      if (latestAttempt && latestAttempt.canRetryAt && latestAttempt.canRetryAt > new Date()) {
+        return res.status(403).json({
+          error: `Bạn đang trong thời gian chờ thi lại ${level}.`,
+          canRetryAt: latestAttempt.canRetryAt,
+          suggestedLowerLevel: LOWER_LEVEL_SUGGESTION[level],
+        });
+      }
     }
 
     const bank = SAMPLE_QUESTIONS[level] || SAMPLE_QUESTIONS.N5;
@@ -113,6 +115,27 @@ async function submitAttempt(req, res, next) {
 
     const canRetryAt =
       cooldownDays > 0 ? new Date(Date.now() + cooldownDays * 24 * 60 * 60 * 1000) : null;
+
+    // Nếu khách chưa đăng nhập thi thử từ trang chủ -> trả kết quả tạm (không ghi DB)
+    if (!req.user) {
+      return res.json({
+        attempt: {
+          id: `guest-${Date.now()}`,
+          jlptLevel: level,
+          score,
+          totalQuestions: Number(totalQuestions),
+          correctAnswers: Number(correctAnswers),
+          status,
+          canRetryAt,
+          attemptedAt: new Date().toISOString(),
+        },
+        passed: status === 'pass',
+        cooldownDays,
+        suggestedLowerLevel: status === 'pass' ? null : LOWER_LEVEL_SUGGESTION[level],
+        guestMode: true,
+        user: null,
+      });
+    }
 
     const attempt = await prisma.placementAttempt.create({
       data: {

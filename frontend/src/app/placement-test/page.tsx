@@ -19,13 +19,15 @@ function PlacementTestContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const level = (searchParams.get('level') || 'N5').toUpperCase();
+  const initialCount = Number(searchParams.get('count') || 50);
 
-  const [questionCount, setQuestionCount] = useState<number>(100);
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [questionCount, setQuestionCount] = useState<number>(initialCount);
   const [started, setStarted] = useState(false);
   const [questions, setQuestions] = useState<PlacementQuestion[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<number, number>>({});
-  const [secondsLeft, setSecondsLeft] = useState(60 * 60);
+  const [secondsLeft, setSecondsLeft] = useState(initialCount * 36);
 
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -41,8 +43,8 @@ function PlacementTestContent() {
 
   useEffect(() => {
     const token = localStorage.getItem('nihongo_token');
-    if (!token) router.replace('/auth');
-  }, [router]);
+    setIsLoggedIn(Boolean(token));
+  }, []);
 
   useEffect(() => {
     if (!started || result) return;
@@ -102,6 +104,17 @@ function PlacementTestContent() {
         totalQuestions: questions.length,
       });
 
+      if (!isLoggedIn) {
+        localStorage.setItem(
+          'nihongo_guest_placement',
+          JSON.stringify({
+            jlptLevel: level,
+            correctAnswers: correctCount,
+            totalQuestions: questions.length,
+          })
+        );
+      }
+
       setResult({
         score: res.attempt.score,
         correctAnswers: res.attempt.correctAnswers,
@@ -121,17 +134,17 @@ function PlacementTestContent() {
   const secs = String(secondsLeft % 60).padStart(2, '0');
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#E8FBF0] via-[#F8FFFE] to-[#EBF5FB] flex items-center justify-center p-4">
+    <div className="min-h-screen bg-transparent flex items-center justify-center p-4">
       <div className="w-full max-w-2xl bg-white rounded-3xl shadow-xl border border-[#A8F0C6] p-6 sm:p-8 space-y-6">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-slate-100 pb-4">
           <button
             type="button"
-            onClick={() => router.push('/tree')}
+            onClick={() => router.push(isLoggedIn ? '/dashboard' : '/')}
             className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-slate-800"
           >
             <ArrowLeft className="w-4 h-4" />
-            Về cây học
+            {isLoggedIn ? 'Về lớp học' : 'Về trang chủ'}
           </button>
 
           <div className="font-game font-black text-base gradient-brand-text">
@@ -191,10 +204,10 @@ function PlacementTestContent() {
               <button
                 type="button"
                 disabled={loading}
-                onClick={() => startTest(100)}
+                onClick={() => startTest(50)}
                 className="gradient-brand text-white font-bold text-sm px-6 py-3 rounded-2xl shadow-md hover:opacity-95 transition"
               >
-                {loading ? 'Đang tải đề...' : '🚀 Thi chuẩn 100 câu (60 phút)'}
+                {loading ? 'Đang tải đề...' : '🚀 Thi thử sức 50 câu (30 phút)'}
               </button>
               <button
                 type="button"
@@ -301,11 +314,11 @@ function PlacementTestContent() {
                 </p>
                 <button
                   type="button"
-                  onClick={() => router.push('/tree')}
+                  onClick={() => router.push(isLoggedIn ? '/dashboard' : '/auth')}
                   className="gradient-brand text-white font-bold text-sm px-8 py-3 rounded-2xl shadow-lg hover:opacity-95 transition inline-flex items-center gap-2"
                 >
                   <Trophy className="w-4 h-4" />
-                  Vào Cây Học Ngay!
+                  {isLoggedIn ? 'Vào Cây Trắc Nghiệm Ngay!' : 'Đăng nhập / Đăng ký để vào học ngay!'}
                 </button>
               </>
             ) : (
@@ -332,7 +345,7 @@ function PlacementTestContent() {
                         onClick={() => {
                           setStarted(false);
                           setResult(null);
-                          router.push(`/placement-test?level=${result.suggestedLowerLevel}`);
+                          router.push(`/placement-test?level=${result.suggestedLowerLevel}&count=50`);
                         }}
                         className="gradient-brand text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow inline-flex items-center gap-1.5"
                       >
@@ -342,14 +355,35 @@ function PlacementTestContent() {
                     )}
                     <button
                       type="button"
-                      onClick={() => router.push('/tree')}
+                      onClick={() => router.push(isLoggedIn ? '/dashboard' : '/auth')}
                       className="bg-white border border-slate-200 text-slate-700 text-xs font-bold px-4 py-2.5 rounded-xl hover:bg-slate-50"
                     >
-                      📚 Học bình thường từ cây học
+                      {isLoggedIn ? '📚 Học bình thường trên Cây học' : '🔐 Đăng nhập để bắt đầu học'}
                     </button>
                   </div>
                 </div>
               </>
+            )}
+
+            {/* Nhắc nhở đăng nhập sau khi hoàn thành bài thi (khi đang ở chế độ khách) */}
+            {!isLoggedIn && (
+              <div className="rounded-2xl bg-gradient-to-r from-[#E8FBF0] to-[#EBF5FB] border-2 border-[#2ECC71] p-4 text-left flex flex-wrap items-center justify-between gap-3">
+                <div className="space-y-0.5">
+                  <p className="text-xs font-black text-[#1A9950]">
+                    🌟 Đăng nhập để lưu kết quả &amp; khám phá nhiều điều mới mẻ!
+                  </p>
+                  <p className="text-[11px] text-slate-600">
+                    Mở khóa Cây trắc nghiệm 1000 Level, 4 Mini Game hồi sinh, Thẻ SRS và AI Hana-sensei.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => router.push('/auth')}
+                  className="shrink-0 gradient-brand text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow"
+                >
+                  Đăng nhập / Đăng ký →
+                </button>
+              </div>
             )}
 
             {/* ================= XEM LẠI KẾT QUẢ TỪNG CÂU (KHÔNG LỘ ĐÁP ÁN CÂU SAI) ================= */}

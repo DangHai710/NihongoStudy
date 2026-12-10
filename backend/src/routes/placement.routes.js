@@ -1,10 +1,10 @@
 const express = require('express');
 const placementController = require('../controllers/placement.controller');
-const { requireAuth } = require('../middlewares/auth.middleware');
+const { optionalAuth } = require('../middlewares/auth.middleware');
 
 const router = express.Router();
 
-router.get('/questions', requireAuth, placementController.getQuestions);
-router.post('/submit', requireAuth, placementController.submitAttempt);
+router.get('/questions', optionalAuth, placementController.getQuestions);
+router.post('/submit', optionalAuth, placementController.submitAttempt);
 
 module.exports = router;

@@ -25,4 +25,19 @@ async function requireAuth(req, res, next) {
   }
 }
 
-module.exports = { requireAuth };
+async function optionalAuth(req, res, next) {
+  try {
+    const authHeader = req.headers.authorization;
+    if (authHeader && authHeader.startsWith('Bearer ')) {
+      const token = authHeader.split(' ')[1];
+      const decoded = jwt.verify(token, JWT_SECRET);
+      const user = await prisma.user.findUnique({ where: { id: decoded.userId } });
+      if (user) req.user = user;
+    }
+  } catch {
+    // Bỏ qua nếu token lỗi khi chạy ở chế độ khách
+  }
+  next();
+}
+
+module.exports = { requireAuth, optionalAuth };

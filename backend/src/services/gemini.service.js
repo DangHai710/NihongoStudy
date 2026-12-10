@@ -50,7 +50,7 @@ function buildSystemInstruction(context = {}) {
  * Gọi Gemini API (generateContent) kèm lịch sử hội thoại gần nhất.
  * Nếu chưa cấu hình GEMINI_API_KEY, trả về phản hồi Dev Mode để không làm gián đoạn trải nghiệm.
  */
-async function askHanaSensei({ message, history = [], context = {} }) {
+async function askHanaSensei({ message, history = [], context = {}, model: requestedModel }) {
   const apiKey = process.env.GEMINI_API_KEY;
   const hasValidKey = apiKey && !apiKey.startsWith('your_');
 
@@ -70,7 +70,10 @@ async function askHanaSensei({ message, history = [], context = {} }) {
     };
   }
 
-  const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+  const ALLOWED_MODELS = ['gemini-2.5-flash', 'gemini-2.5-pro', 'gemini-2.0-flash'];
+  const model = ALLOWED_MODELS.includes(requestedModel)
+    ? requestedModel
+    : process.env.GEMINI_MODEL || 'gemini-2.5-flash';
   const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
     model
   )}:generateContent?key=${encodeURIComponent(apiKey)}`;
@@ -123,7 +126,99 @@ async function askHanaSensei({ message, history = [], context = {} }) {
   };
 }
 
+/**
+ * Chấm điểm & nhận xét phát âm tiếng Nhật bằng Gemini API
+ */
+async function evaluatePronunciation({ targetWord, targetReading, spokenText }) {
+  const apiKey = process.env.GEMINI_API_KEY;
+  const hasValidKey = apiKey && !apiKey.startsWith('your_');
+  const cleanSpoken = String(spokenText || '').trim();
+
+  if (!cleanSpoken) {
+    const err = new Error('Không nhận được giọng nói hoặc văn bản phát âm.');
+    err.statusCode = 400;
+    throw err;
+  }
+
+  // Fallback khi chưa có GEMINI_API_KEY
+  if (!hasValidKey) {
+    const exactMatch =
+      cleanSpoken === targetWord || cleanSpoken === targetReading;
+    const partialMatch =
+      cleanSpoken.includes(targetWord) ||
+      cleanSpoken.includes(targetReading) ||
+      targetReading.includes(cleanSpoken);
+
+    const score = exactMatch ? 95 : partialMatch ? 78 : 55;
+    return {
+      score,
+      accuracyLabel: score >= 90 ? 'Xuất sắc' : score >= 75 ? 'Khá tốt' : 'Cần luyện thêm',
+      feedback: exactMatch
+        ? `Phát âm "${cleanSpoken}" rất chuẩn xác với từ ${targetWord} (${targetReading})!`
+        : `Hệ thống nghe được "${cleanSpoken}". Hãy chú ý đọc rõ từng âm tiết của "${targetReading}" nhé.`,
+      tip: 'Đọc chậm lại một nhịp ở các trường âm hoặc âm ngắt để máy nhận diện chuẩn hơn.',
+      provider: 'dev-fallback',
+    };
+  }
+
+  const ALLOWED_MODELS = ['gemini-2.5-flash', 'gemini-2.5-pro', 'gemini-2.0-flash'];
+  const model = ALLOWED_MODELS.includes(requestedModel)
+    ? requestedModel
+    : process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+    model
+  )}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+  const prompt = `
+Bạn là giáo viên phát âm tiếng Nhật Hana-sensei.
+Từ mục tiêu: "${targetWord}" (cách đọc chuẩn: "${targetReading}").
+Giọng nói người học được nhận diện thành: "${cleanSpoken}".
+
+Hãy đánh giá mức độ phát âm và trả về DUY NHẤT một JSON hợp lệ (không bọc markdown) theo mẫu:
+{
+  "score": <số nguyên từ 0 đến 100>,
+  "accuracyLabel": "<Xuất sắc | Tốt | Khá | Cần luyện thêm>",
+  "feedback": "<Nhận xét ngắn gọn 1-2 câu bằng tiếng Việt>",
+  "tip": "<1 mẹo sửa phát âm cụ thể bằng tiếng Việt>"
+}
+`.trim();
+
+  const response = await fetch(endpoint, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      contents: [{ role: 'user', parts: [{ text: prompt }] }],
+      generationConfig: { temperature: 0.3, maxOutputTokens: 350 },
+    }),
+  });
+
+  const data = await response.json();
+  const rawText =
+    data?.candidates?.[0]?.content?.parts?.map((p) => p.text).join('') || '';
+
+  try {
+    const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+    const parsed = JSON.parse(jsonMatch ? jsonMatch[0] : rawText);
+    return {
+      score: Math.min(100, Math.max(0, Number(parsed.score) || 75)),
+      accuracyLabel: parsed.accuracyLabel || 'Khá',
+      feedback: parsed.feedback || 'Bạn phát âm khá rõ ràng, tiếp tục phát huy nhé!',
+      tip: parsed.tip || 'Chú ý ngữ điệu cao thấp của từ.',
+      provider: 'gemini-api',
+    };
+  } catch {
+    return {
+      score: cleanSpoken === targetWord || cleanSpoken === targetReading ? 92 : 74,
+      accuracyLabel: 'Khá tốt',
+      feedback: rawText || `Hệ thống nhận diện bạn đọc là "${cleanSpoken}".`,
+      tip: `Thử nghe lại phát âm chuẩn của "${targetReading}" và lặp lại 3 lần nhé.`,
+      provider: 'gemini-api',
+    };
+  }
+}
+
 module.exports = {
   askHanaSensei,
+  evaluatePronunciation,
   isDirectAnswerRequest,
 };

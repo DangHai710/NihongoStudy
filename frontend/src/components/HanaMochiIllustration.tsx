@@ -8,240 +8,279 @@ interface HanaMochiIllustrationProps {
 }
 
 /**
- * Minh họa SVG: Hana-sensei mặc áo dài trắng + Gấu trúc chibi Mochi đầy đủ thân mình ngồi trên đầu.
+ * Minh họa SVG theo ảnh mẫu:
+ * - Hana-sensei: Tóc đen búi cài hoa trắng (rẽ ngôi giữa có lọn mái dịu dàng),
+ *   mặc áo dài trắng ngà tay lỡ xẻ tà lộ quần lụa đỏ sẫm, tay cầm quạt tròn có tua rua.
+ * - Mochi: Chú gấu trúc chibi full-body có hoạt ảnh đi từ phải sang trái
+ *   rồi đứng lại ở BÊN PHẢI cạnh Hana và vẫy tay chào.
  */
 export function HanaMochiIllustration({
   size = 'lg',
   showBubbles = true,
 }: HanaMochiIllustrationProps) {
   const scaleClass =
-    size === 'sm' ? 'w-32 h-40' : size === 'md' ? 'w-44 h-56' : 'w-56 h-72';
+    size === 'sm' ? 'w-48 h-44' : size === 'md' ? 'w-60 h-56' : 'w-72 h-64';
 
   return (
     <div className="relative inline-flex flex-col items-center select-none">
       {showBubbles && (
-        <div className="mb-1 bg-white text-[#1A6FA8] border border-[#AED6F1] text-[11px] font-bold px-3 py-1 rounded-full shadow-sm animate-bounce">
-          よろしく！ 🐼
+        <div className="w-full flex justify-end pr-3 mb-1">
+          <div className="animate-mochi-bubble bg-white text-[#1A6FA8] border border-[#AED6F1] text-[11px] font-bold px-3 py-1 rounded-full shadow-sm">
+            よろしく！ 🐼
+          </div>
         </div>
       )}
 
       <svg
-        viewBox="0 0 220 280"
+        viewBox="0 0 320 270"
         className={`${scaleClass} drop-shadow-md overflow-visible`}
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
       >
-        {/* Soft aura behind Hana */}
-        <circle cx="110" cy="175" r="82" fill="#E8FBF0" opacity="0.85" />
-        <circle cx="110" cy="175" r="68" fill="#EBF5FB" opacity="0.7" />
+        {/* Nền sáng dịu phía sau */}
+        <ellipse cx="145" cy="145" rx="115" ry="105" fill="#E8FBF0" opacity="0.75" />
+        <ellipse cx="175" cy="155" rx="95" ry="85" fill="#EBF5FB" opacity="0.65" />
 
-        {/* ================= HANA-SENSEI (ÁO DÀI TRẮNG) ================= */}
-        {/* Tóc dài phía sau */}
-        <path
-          d="M72 108 C65 140, 62 185, 68 220 L152 220 C158 185, 155 140, 148 108 Z"
-          fill="#1F2937"
-        />
+        {/* Bóng đổ dưới chân */}
+        <ellipse cx="115" cy="252" rx="46" ry="7" fill="#CBD5E1" opacity="0.55" />
+        <ellipse cx="222" cy="252" rx="34" ry="6" fill="#CBD5E1" opacity="0.55" />
 
-        {/* Cổ */}
-        <rect x="102" y="138" width="16" height="16" rx="6" fill="#FDE2C8" />
+        {/* ================= HANA-SENSEI (THEO ẢNH MẪU) ================= */}
+        <g id="hana-character">
+          {/* Búi tóc sau đầu + cụm hoa trắng cài bên phải đầu (như ảnh) */}
+          <circle cx="139" cy="64" r="14" fill="#18181B" />
+          {/* Cụm hoa trắng cài tóc */}
+          <g transform="translate(133, 44)">
+            <circle cx="6" cy="8" r="5.5" fill="#FFFFFF" stroke="#E2E8F0" strokeWidth="1" />
+            <circle cx="13" cy="12" r="5" fill="#FFFDF5" stroke="#E2E8F0" strokeWidth="1" />
+            <circle cx="10" cy="18" r="4.5" fill="#FFFFFF" stroke="#E2E8F0" strokeWidth="1" />
+            <circle cx="6" cy="8" r="1.5" fill="#FBBF24" />
+            <circle cx="13" cy="12" r="1.5" fill="#FBBF24" />
+          </g>
 
-        {/* Tà áo dài trắng (thân trên & tà dưới) */}
-        <path
-          d="M78 156 C82 148, 96 146, 110 146 C124 146, 138 148, 142 156 L154 252 C136 258, 84 258, 66 252 Z"
-          fill="#FFFFFF"
-          stroke="#CBD5E1"
-          strokeWidth="2"
-        />
-        {/* Cổ áo dài cao thanh lịch */}
-        <path
-          d="M99 144 L121 144 L123 153 C114 156, 106 156, 97 153 Z"
-          fill="#FFFFFF"
-          stroke="#94A3B8"
-          strokeWidth="1.5"
-        />
-        {/* Đường viền xanh ngọc nhẹ trên áo dài trắng */}
-        <path
-          d="M110 155 L110 250"
-          stroke="#A8F0C6"
-          strokeWidth="1.5"
-          strokeDasharray="4 3"
-        />
-        {/* Họa tiết hoa sen nhỏ tinh tế trên ngực áo */}
-        <circle cx="126" cy="172" r="3" fill="#A8F0C6" />
-        <circle cx="122" cy="175" r="2.2" fill="#AED6F1" />
-        <circle cx="130" cy="175" r="2.2" fill="#AED6F1" />
+          {/* Quần lụa đỏ sẫm lộ ở khe tà áo dài bên dưới */}
+          <path
+            d="M90 198 L140 198 L143 248 L87 248 Z"
+            fill="#881337"
+          />
+          {/* Đường tách ống quần nhẹ */}
+          <line x1="115" y1="205" x2="115" y2="248" stroke="#4C0519" strokeWidth="1.5" />
 
-        {/* Tay trái cầm sách Nhật ngữ */}
-        <path
-          d="M80 158 C65 170, 64 190, 76 198"
-          stroke="#FFFFFF"
-          strokeWidth="12"
-          strokeLinecap="round"
-        />
-        <path
-          d="M80 158 C65 170, 64 190, 76 198"
-          stroke="#CBD5E1"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-        />
-        {/* Quyển sách nhỏ */}
-        <rect
-          x="60"
-          y="186"
-          width="24"
-          height="30"
-          rx="4"
-          transform="rotate(-10 60 186)"
-          fill="#3498DB"
-          stroke="#1A6FA8"
-          strokeWidth="1.5"
-        />
-        <text
-          x="66"
-          y="206"
-          fill="#FFFFFF"
-          fontSize="10"
-          fontWeight="bold"
-          transform="rotate(-10 60 186)"
-        >
-          日
-        </text>
-
-        {/* Tay phải vẫy chào */}
-        <path
-          d="M140 158 C156 150, 168 136, 166 122"
-          stroke="#FFFFFF"
-          strokeWidth="12"
-          strokeLinecap="round"
-        />
-        <path
-          d="M140 158 C156 150, 168 136, 166 122"
-          stroke="#CBD5E1"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-        />
-        <circle cx="166" cy="120" r="6" fill="#FDE2C8" />
-
-        {/* Khuôn mặt Hana */}
-        <ellipse cx="110" cy="114" rx="28" ry="30" fill="#FDE2C8" />
-        {/* Má hồng */}
-        <ellipse cx="92" cy="120" rx="5" ry="2.8" fill="#FDA4AF" opacity="0.7" />
-        <ellipse cx="128" cy="120" rx="5" ry="2.8" fill="#FDA4AF" opacity="0.7" />
-        {/* Mắt */}
-        <ellipse cx="98" cy="112" rx="3.2" ry="4" fill="#1E293B" />
-        <ellipse cx="122" cy="112" rx="3.2" ry="4" fill="#1E293B" />
-        <circle cx="99.2" cy="110.5" r="1.2" fill="#FFFFFF" />
-        <circle cx="123.2" cy="110.5" r="1.2" fill="#FFFFFF" />
-        {/* Miệng cười thân thiện */}
-        <path
-          d="M103 124 Q110 130 117 124"
-          stroke="#E11D48"
-          strokeWidth="2"
-          strokeLinecap="round"
-          fill="none"
-        />
-        {/* Tóc mái Hana */}
-        <path
-          d="M80 108 C82 82, 138 82, 140 108 C132 95, 118 92, 110 98 C102 92, 88 95, 80 108 Z"
-          fill="#1F2937"
-        />
-        {/* Kẹp tóc hoa sen trắng */}
-        <circle cx="134" cy="96" r="4.5" fill="#FFFFFF" stroke="#2ECC71" strokeWidth="1.5" />
-
-        {/* ================= MOCHI CHIBI FULL-BODY (NHỎ NGỒI TRÊN ĐẦU HANA) ================= */}
-        <g transform="translate(82, 18)">
-          {/* Tai gấu trúc */}
-          <circle cx="14" cy="14" r="6.5" fill="#1E293B" />
-          <circle cx="42" cy="14" r="6.5" fill="#1E293B" />
-
-          {/* Thân mình tròn mũm mĩm (Full body nhỏ gọn) */}
-          <ellipse
-            cx="28"
-            cy="46"
-            rx="15"
-            ry="13"
-            fill="#FFFFFF"
-            stroke="#1E293B"
+          {/* Tà áo dài trắng kem dài thướt tha */}
+          <path
+            d="M84 114 C88 103, 102 100, 115 100 C128 100, 142 103, 146 114 L156 242 C142 246, 128 245, 118 242 L116 196 L114 242 C102 245, 88 246, 74 242 Z"
+            fill="#FFFDF5"
+            stroke="#E5E0D0"
             strokeWidth="2"
           />
-          {/* Dải đen ngang vai gấu trúc */}
+          {/* Tà trước chính giữa áo dài */}
           <path
-            d="M15 41 C20 45, 36 45, 41 41"
-            stroke="#1E293B"
-            strokeWidth="5"
+            d="M92 110 C103 106, 127 106, 138 110 L144 244 C126 248, 104 248, 86 244 Z"
+            fill="#FFFDF5"
+            stroke="#E5E0D0"
+            strokeWidth="1.8"
+          />
+
+          {/* Cổ tròn thanh lịch của áo dài */}
+          <path
+            d="M102 101 Q115 110 128 101"
+            stroke="#D6CEB8"
+            strokeWidth="2.5"
+            fill="none"
+          />
+
+          {/* Cổ */}
+          <rect x="108" y="88" width="14" height="16" rx="6" fill="#FDE2C8" />
+
+          {/* Tay phải (bên phải ảnh) buông tự nhiên dịu dàng + vòng tay */}
+          <path
+            d="M138 112 C152 130, 158 152, 160 170 L143 172 C140 156, 136 138, 130 124 Z"
+            fill="#FFFDF5"
+            stroke="#E5E0D0"
+            strokeWidth="1.8"
+          />
+          {/* Cẳng tay & bàn tay buông */}
+          <path
+            d="M148 171 L153 196"
+            stroke="#FDE2C8"
+            strokeWidth="7"
             strokeLinecap="round"
           />
+          {/* Vòng tay nhỏ */}
+          <ellipse cx="151" cy="186" rx="5" ry="2.2" stroke="#F472B6" strokeWidth="1.8" fill="none" />
 
-          {/* Hai chân ngắn ngồi vắt vẻo trên đầu Hana */}
-          <ellipse cx="18" cy="57" rx="5.5" ry="4.5" fill="#1E293B" />
-          <ellipse cx="38" cy="57" rx="5.5" ry="4.5" fill="#1E293B" />
-          <circle cx="18" cy="57.5" r="2" fill="#FDA4AF" opacity="0.6" />
-          <circle cx="38" cy="57.5" r="2" fill="#FDA4AF" opacity="0.6" />
-
-          {/* Tay trái vẫy & tay phải ôm bụng */}
-          <ellipse
-            cx="10"
-            cy="42"
-            rx="4.5"
-            ry="6.5"
-            transform="rotate(-28 10 42)"
-            fill="#1E293B"
-          />
-          <ellipse
-            cx="45"
-            cy="45"
-            rx="4.5"
-            ry="6"
-            transform="rotate(20 45 45)"
-            fill="#1E293B"
-          />
-
-          {/* Đầu chibi to tròn */}
-          <ellipse
-            cx="28"
-            cy="25"
-            rx="18"
-            ry="15.5"
-            fill="#FFFFFF"
-            stroke="#1E293B"
-            strokeWidth="2"
-          />
-          {/* Mũ học sinh Nhật nhỏ trên đầu Mochi */}
-          <path d="M18 11 L38 11 L36 6 L20 6 Z" fill="#1A237E" />
-          <rect x="16" y="10" width="24" height="3" rx="1.5" fill="#0F172A" />
-
-          {/* Quầng mắt gấu trúc */}
-          <ellipse
-            cx="21"
-            cy="25"
-            rx="4.5"
-            ry="5.5"
-            transform="rotate(-12 21 25)"
-            fill="#1E293B"
-          />
-          <ellipse
-            cx="35"
-            cy="25"
-            rx="4.5"
-            ry="5.5"
-            transform="rotate(12 35 25)"
-            fill="#1E293B"
-          />
-          {/* Mắt long lanh */}
-          <circle cx="21.5" cy="24" r="1.7" fill="#FFFFFF" />
-          <circle cx="34.5" cy="24" r="1.7" fill="#FFFFFF" />
-          {/* Mũi & miệng chibi */}
-          <ellipse cx="28" cy="29" rx="2.2" ry="1.5" fill="#1E293B" />
+          {/* Tay trái (bên trái ảnh) tay áo lỡ hơi loe đưa lên cầm quạt */}
           <path
-            d="M25.5 31.5 Q28 33.5 30.5 31.5"
-            stroke="#1E293B"
-            strokeWidth="1.5"
+            d="M90 112 C75 128, 70 148, 74 166 L94 164 C93 150, 96 134, 100 122 Z"
+            fill="#FFFDF5"
+            stroke="#E5E0D0"
+            strokeWidth="1.8"
+          />
+          {/* Bàn tay cầm quạt */}
+          <circle cx="96" cy="160" r="6" fill="#FDE2C8" />
+
+          {/* Chiếc quạt tròn nan tre màu kem có tua rua (giống ảnh mẫu) */}
+          <g className="animate-hana-fan">
+            {/* Tua rua treo dưới cán quạt */}
+            <line x1="94" y1="168" x2="90" y2="188" stroke="#B45309" strokeWidth="2.2" strokeLinecap="round" />
+            <circle cx="90" cy="190" r="2.2" fill="#D97706" />
+            {/* Cán quạt */}
+            <line x1="95" y1="164" x2="112" y2="144" stroke="#A16207" strokeWidth="3" strokeLinecap="round" />
+            {/* Mặt quạt hình cánh hoa/tròn màu kem viền nâu */}
+            <path
+              d="M92 142 C82 128, 92 112, 110 112 C116 106, 130 108, 134 118 C144 122, 144 138, 132 144 C122 150, 102 150, 92 142 Z"
+              fill="#FEF3C7"
+              stroke="#78350F"
+              strokeWidth="1.8"
+            />
+            {/* Nan quạt mảnh */}
+            <line x1="108" y1="145" x2="104" y2="115" stroke="#D97706" strokeWidth="0.9" opacity="0.5" />
+            <line x1="112" y1="145" x2="118" y2="113" stroke="#D97706" strokeWidth="0.9" opacity="0.5" />
+            <line x1="116" y1="144" x2="132" y2="122" stroke="#D97706" strokeWidth="0.9" opacity="0.5" />
+          </g>
+
+          {/* ĐẦU & TÓC HANA (Đầy đặn tự nhiên, không bị hói) */}
+          {/* Khối tóc đen tròn đầy trên đỉnh đầu */}
+          <ellipse cx="115" cy="64" rx="28" ry="27" fill="#18181B" />
+
+          {/* Khuôn mặt thanh tú */}
+          <ellipse cx="115" cy="70" rx="22" ry="24" fill="#FDE2C8" />
+
+          {/* Tóc mái rẽ ngôi giữa ôm nhẹ hai bên mặt + 2 lọn tóc mai dịu dàng */}
+          <path
+            d="M92 64 C92 44, 138 44, 138 64 C132 52, 120 48, 115 54 C110 48, 98 52, 92 64 Z"
+            fill="#18181B"
+          />
+          {/* Hai lọn tóc mai rủ nhẹ hai bên má */}
+          <path d="M94 58 C91 72, 93 84, 97 92" stroke="#18181B" strokeWidth="3.2" strokeLinecap="round" fill="none" />
+          <path d="M136 58 C139 72, 137 84, 133 92" stroke="#18181B" strokeWidth="3.2" strokeLinecap="round" fill="none" />
+
+          {/* Má hồng dịu dàng */}
+          <ellipse cx="102" cy="75" rx="4" ry="2.2" fill="#FDA4AF" opacity="0.7" />
+          <ellipse cx="128" cy="75" rx="4" ry="2.2" fill="#FDA4AF" opacity="0.7" />
+
+          {/* Đôi mắt dịu hiền nhìn hơi nghiêng */}
+          <ellipse cx="106" cy="69" rx="2.6" ry="3.2" fill="#1E293B" />
+          <ellipse cx="124" cy="69" rx="2.6" ry="3.2" fill="#1E293B" />
+          <circle cx="107" cy="68" r="1" fill="#FFFFFF" />
+          <circle cx="125" cy="68" r="1" fill="#FFFFFF" />
+
+          {/* Nụ cười nhẹ nhàng */}
+          <path
+            d="M110 80 Q115 84 120 80"
+            stroke="#E11D48"
+            strokeWidth="1.8"
             strokeLinecap="round"
             fill="none"
           />
-          {/* Má hồng chibi */}
-          <ellipse cx="15" cy="29" rx="2.8" ry="1.6" fill="#FDA4AF" opacity="0.85" />
-          <ellipse cx="41" cy="29" rx="2.8" ry="1.6" fill="#FDA4AF" opacity="0.85" />
+        </g>
+
+        {/* ================= MOCHI GẤU TRÚC CHIBI (ĐI TỪ PHẢI SANG TRÁI ĐỨNG BÊN PHẢI HANA) ================= */}
+        {/* Đặt transform="translate(185, 148)" ở thẻ <g> ngoài cùng để CSS animation không ghi đè */}
+        <g transform="translate(185, 148)">
+          <g className="animate-mochi-walk">
+            <g className="animate-mochi-idle">
+              {/* Tai gấu trúc */}
+            <circle cx="20" cy="18" r="8.5" fill="#1E293B" />
+            <circle cx="56" cy="18" r="8.5" fill="#1E293B" />
+
+            {/* Hai chân đứng vững trên mặt đất */}
+            <ellipse cx="26" cy="96" rx="9" ry="7" fill="#1E293B" />
+            <ellipse cx="50" cy="96" rx="9" ry="7" fill="#1E293B" />
+
+            {/* Thân mình tròn mũm mĩm (Full body) */}
+            <ellipse
+              cx="38"
+              cy="73"
+              rx="22"
+              ry="20"
+              fill="#FFFFFF"
+              stroke="#1E293B"
+              strokeWidth="2.4"
+            />
+            {/* Dải đen ngang vai gấu trúc */}
+            <path
+              d="M19 64 C28 70, 48 70, 57 64"
+              stroke="#1E293B"
+              strokeWidth="8"
+              strokeLinecap="round"
+            />
+
+            {/* Tay trái vẫy chào Hana & người dùng (có animation vẫy) */}
+            <g className="animate-mochi-wave">
+              <ellipse
+                cx="12"
+                cy="62"
+                rx="6.5"
+                ry="10"
+                transform="rotate(-35 12 62)"
+                fill="#1E293B"
+              />
+            </g>
+
+            {/* Tay phải ôm quyển sách nhỏ */}
+            <ellipse
+              cx="63"
+              cy="70"
+              rx="6.5"
+              ry="9.5"
+              transform="rotate(20 63 70)"
+              fill="#1E293B"
+            />
+            <rect x="52" y="68" width="14" height="17" rx="3" fill="#2ECC71" stroke="#1A9950" strokeWidth="1.4" />
+            <text x="55.5" y="80" fill="#FFFFFF" fontSize="8" fontWeight="bold">あ</text>
+
+            {/* Đầu chibi to tròn */}
+            <ellipse
+              cx="38"
+              cy="34"
+              rx="25"
+              ry="22"
+              fill="#FFFFFF"
+              stroke="#1E293B"
+              strokeWidth="2.4"
+            />
+
+            {/* Mũ học sinh Nhật nhỏ trên đầu Mochi */}
+            <path d="M24 14 L52 14 L49 7 L27 7 Z" fill="#1A237E" />
+            <rect x="21" y="13" width="34" height="4" rx="2" fill="#0F172A" />
+
+            {/* Quầng mắt gấu trúc */}
+            <ellipse
+              cx="28"
+              cy="34"
+              rx="6.5"
+              ry="8"
+              transform="rotate(-12 28 34)"
+              fill="#1E293B"
+            />
+            <ellipse
+              cx="48"
+              cy="34"
+              rx="6.5"
+              ry="8"
+              transform="rotate(12 48 34)"
+              fill="#1E293B"
+            />
+            {/* Mắt long lanh */}
+            <circle cx="29" cy="32.5" r="2.3" fill="#FFFFFF" />
+            <circle cx="47" cy="32.5" r="2.3" fill="#FFFFFF" />
+
+            {/* Mũi & miệng chibi */}
+            <ellipse cx="38" cy="40" rx="3" ry="2" fill="#1E293B" />
+            <path
+              d="M34 44 Q38 47.5 42 44"
+              stroke="#1E293B"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              fill="none"
+            />
+
+            {/* Má hồng chibi */}
+            <ellipse cx="19" cy="40" rx="4" ry="2.2" fill="#FDA4AF" opacity="0.85" />
+            <ellipse cx="57" cy="40" rx="4" ry="2.2" fill="#FDA4AF" opacity="0.85" />
+            </g>
+          </g>
         </g>
       </svg>
 

@@ -8,6 +8,7 @@ const userRoutes = require('./routes/user.routes');
 const placementRoutes = require('./routes/placement.routes');
 const learningRoutes = require('./routes/learning.routes');
 const chatRoutes = require('./routes/chat.routes');
+const paymentRoutes = require('./routes/payment.routes');
 
 const app = express();
 const FRONTEND_URL = process.env.FRONTEND_URL || 'http://localhost:3000';
@@ -30,6 +31,7 @@ app.use('/api/user', userRoutes);
 app.use('/api/placement', placementRoutes);
 app.use('/api/learning', learningRoutes);
 app.use('/api/chat', chatRoutes);
+app.use('/api/payment', paymentRoutes);
 
 // Global error handler
 app.use((err, req, res, next) => {

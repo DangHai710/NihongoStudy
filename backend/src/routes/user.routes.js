@@ -6,5 +6,6 @@ const router = express.Router();
 
 router.patch('/onboarding', requireAuth, userController.saveOnboarding);
 router.get('/tree', requireAuth, userController.getTreeProgress);
+router.post('/test-reminder', requireAuth, userController.sendTestReminder);
 
 module.exports = router;
