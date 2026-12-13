@@ -1,69 +1,69 @@
-# ðŸ¼ NihongoStudy (ã«ã»ã‚“ã”ã‚¹ã‚¿ãƒ‡ã‚£)
+# 🐼 NihongoStudy (にほんごスタディ)
 
-á»¨ng dá»¥ng web há»c tiáº¿ng Nháº­t theo phong cÃ¡ch **gamification** (báº£n Ä‘á»“ cÃ¢y zigzag 1000 level tÆ°Æ¡ng tá»± Candy Crush), tÃ­ch há»£p Ä‘áº§y Ä‘á»§ cÃ¡c Web Services API:
+Ứng dụng web học tiếng Nhật theo phong cách **gamification** (bản đồ cây zigzag 1.000 level tương tự Candy Crush), tích hợp đầy đủ các Web Services API:
 
-- **Google Auth (OAuth2)**: ÄÄƒng nháº­p nhanh báº±ng tÃ i khoáº£n Google.
-- **Gmail API**: Gá»­i & nháº­n mÃ£ OTP xÃ¡c thá»±c Ä‘Äƒng kÃ½, gá»­i email nháº¯c nhá»Ÿ há»c táº­p theo khung giá».
-- **Gemini API**: Chatbot AI **Hana-sensei** giáº£i thÃ­ch tá»« vá»±ng, ngá»¯ phÃ¡p, Kanji 24/7 (cÃ³ kiá»ƒm soÃ¡t khÃ´ng tiáº¿t lá»™ Ä‘Ã¡p Ã¡n khi Ä‘ang thi/chÆ¡i).
-- **NgÃ¢n LÆ°á»£ng API (Sandbox)**: Thanh toÃ¡n nÃ¢ng cáº¥p gÃ³i há»c / má»Ÿ khÃ³a bÃ i nÃ¢ng cao (N4â€“N1).
-- **Web Push API**: Nháº¯c nhá»Ÿ há»c táº­p trÃªn desktop & mobile PWA.
+- **Google Auth (OAuth2)**: Đăng nhập nhanh bằng tài khoản Google.
+- **Gmail API**: Gửi & nhận mã OTP xác thực đăng ký, gửi email nhắc nhở học tập theo khung giờ, hộp thư Admin & Góp ý.
+- **Gemini API**: Chatbot AI **Hana-sensei** giải thích từ vựng, ngữ pháp, Kanji 24/7 (có kiểm soát không tiết lộ đáp án khi đang thi/chơi) và chấm điểm phát âm.
+- **Ngân Lượng API (Sandbox)**: Thanh toán nâng cấp gói tháng/năm mở khóa Flashcard Pro (hình ảnh, nghe, chấm phát âm), đề thi đầy đủ và model Gemini nâng cao.
+- **Web Push API**: Nhắc nhở học tập trên desktop & mobile.
 
 ---
 
-## ðŸ“ Cáº¥u trÃºc thÆ° má»¥c dá»± Ã¡n
+## 📁 Cấu trúc thư mục dự án
 
 ```text
-ihongo-study/
-â”œâ”€â”€ frontend/                 # Next.js 14 (App Router) + Tailwind CSS + Phaser.js
-â”‚   â”œâ”€â”€ public/assets/        # HÃ¬nh áº£nh Mascot (Mochi, Hana-sensei), Ã¢m thanh, icon
-â”‚   â””â”€â”€ src/
-â”‚       â”œâ”€â”€ app/              # Pages & Routing (Auth, Onboarding, Tree, Tests, Shop)
-â”‚       â”œâ”€â”€ components/       # UI Components (TreeMap, Chatbot, LevelPopup, ...)
-â”‚       â”œâ”€â”€ games/            # 4 Mini Games há»“i sinh (Minesweeper, Match, WordSearch, Claw)
-â”‚       â”œâ”€â”€ hooks/            # Custom React Hooks
-â”‚       â””â”€â”€ services/         # API client gá»i vá» Backend
-â”‚
-â”œâ”€â”€ backend/                  # Node.js + Express + Prisma ORM
-â”‚   â”œâ”€â”€ prisma/               # Database schema & seed data (1000 levels, 500 free tests)
-â”‚   â””â”€â”€ src/                  # Config, controllers, middlewares, routes vÃ  services
-â”‚
-â”œâ”€â”€ docs/                     # TÃ i liá»‡u thiáº¿t káº¿ vÃ  hÆ°á»›ng dáº«n cáº¥u hÃ¬nh API
-â”‚   â””â”€â”€ API_ENV_SETUP.md      # HÆ°á»›ng dáº«n chi tiáº¿t láº¥y API key & cáº¥u hÃ¬nh .env
-â”‚
-â”œâ”€â”€ .gitignore
-â””â”€â”€ README.md
+nihongo-study/
+├── frontend/                 # Next.js 14 (App Router) + Tailwind CSS + JavaScript
+│   ├── public/assets/        # Hình ảnh Mascot, âm thanh, icon
+│   └── src/
+│       ├── app/              # Pages & Routing (/, /auth, /dashboard, /gmail, /placement-test, /practice/[mode])
+│       ├── components/       # UI Components (HanaChatbot, ReviveMiniGames, LevelPlayModal, StudyScheduleModal...)
+│       ├── hooks/            # Custom React Hooks
+│       └── services/         # API client gọi về Backend
+│
+├── backend/                  # Node.js + Express + Prisma ORM
+│   ├── prisma/               # Database schema & seed data (1.000 levels OpenJLPT)
+│   └── src/                  # Config, controllers, middlewares, routes và services
+│
+├── tests/                    # Bộ test tự động (Jest + Supertest) & tài liệu testcases
+│
+├── docs/                     # Tài liệu thiết kế, đặc tả nhân vật và hướng dẫn cấu hình API
+│   ├── API_ENV_SETUP.md      # Hướng dẫn chi tiết lấy API key & cấu hình .env
+│   └── CHARACTER_DESIGN_SPEC.md
+│
+├── .gitignore
+└── README.md
 ```
 
 ---
 
-## ðŸš€ CÃ¡c bÆ°á»›c báº¯t Ä‘áº§u
+## 🚀 Các bước bắt đầu
 
-1. Xem hÆ°á»›ng dáº«n chuáº©n bá»‹ API & biáº¿n mÃ´i trÆ°á»ng táº¡i [`docs/API_ENV_SETUP.md`](./docs/API_ENV_SETUP.md).
-2. Copy `.env.example` thÃ nh `.env` (á»Ÿ `backend/`) vÃ  `.env.local` (á»Ÿ `frontend/`).
-3. Khá»Ÿi táº¡o mÃ£ nguá»“n tá»«ng pháº§n theo lá»™ trÃ¬nh.
+1. Xem hướng dẫn chuẩn bị API & biến môi trường tại [`docs/API_ENV_SETUP.md`](./docs/API_ENV_SETUP.md).
+2. Copy `.env.example` thành `.env` (ở `backend/`) và `.env.local` (ở `frontend/`).
+3. Chạy Backend (`npm run dev` ở `backend/`) và Frontend (`npm run dev` ở `frontend/`).
 
-Frontend vÃ  backend hiá»‡n dÃ¹ng JavaScript; cÃ¡c trang frontend dÃ¹ng JSX trong file `.js` theo cáº¥u hÃ¬nh máº·c Ä‘á»‹nh cá»§a Next.js.
+Frontend và Backend đều dùng JavaScript; các trang Frontend dùng JSX trong file `.js` / `.jsx` theo cấu hình mặc định của Next.js.
 
-### BÃ i há»c vÃ  cÃ¢y 1.000 level
+### Bài học và cây 1.000 level
 
-Backend cÃ³ 1.000 level tá»« N5 Ä‘áº¿n N1 vÃ  kho 15.622 cÃ¢u há»i Ä‘á»ƒ táº¡o lÆ°á»£t chÆ¡i thay Ä‘á»•i theo tá»«ng level. Vá»›i database hiá»‡n cÃ³, cháº¡y trong thÆ° má»¥c `backend/`:
+Backend có 1.000 level từ N5 đến N1 và kho câu hỏi OpenJLPT để tạo lượt chơi 5–10 câu thay đổi theo từng level (kèm 4 Mini Games hồi sinh khi thua). Với database hiện có, chạy trong thư mục `backend/`:
 
 ```bash
 npm run prisma:generate
-npm run prisma:learning-migrate
+npm run prisma:db:push
 npm run prisma:seed
 ```
 
-Migration há»c táº­p chá»‰ thÃªm báº£ng má»›i, giá»¯ láº¡i dá»¯ liá»‡u ngÆ°á»i dÃ¹ng vÃ  cÃ¡c báº£ng cÅ©. ÄÄƒng nháº­p rá»“i má»Ÿ `/tree` Ä‘á»ƒ chá»n level, há»c tá»« vá»±ng, lÃ m cÃ¢u há»i tráº¯c nghiá»‡m, chÆ¡i láº¡i vá»›i cÃ¢u khÃ¡c vÃ  xem lá»‹ch sá»­ cÃ¢u tráº£ lá»i Ä‘Ãºng/sai.
+#### Nguồn và giấy phép dữ liệu
 
-#### Nguá»“n vÃ  giáº¥y phÃ©p dá»¯ liá»‡u
+Kho từ vựng N5–N1 được lấy từ [OpenJLPT](https://github.com/evanclan/OpenJLPT), gồm dữ liệu JMdict/EDRDG, danh sách JLPT cộng đồng của Jonathan Waller và ví dụ Tatoeba. Tệp nguồn cùng `NOTICE.md` và `LICENSE` được giữ tại `backend/prisma/data/openjlpt/`; dữ liệu OpenJLPT dùng giấy phép CC BY-SA 4.0. Level JLPT là phân loại cộng đồng tham khảo.
 
-Kho tá»« vá»±ng N5â€“N1 Ä‘Æ°á»£c láº¥y tá»« [OpenJLPT](https://github.com/evanclan/OpenJLPT), gá»“m dá»¯ liá»‡u JMdict/EDRDG, danh sÃ¡ch JLPT cá»™ng Ä‘á»“ng cá»§a Jonathan Waller vÃ  vÃ­ dá»¥ Tatoeba. Tá»‡p nguá»“n cÃ¹ng `NOTICE.md` vÃ  `LICENSE` Ä‘Æ°á»£c giá»¯ táº¡i `backend/prisma/data/openjlpt/`; dá»¯ liá»‡u OpenJLPT dÃ¹ng giáº¥y phÃ©p CC BY-SA 4.0. Level JLPT lÃ  phÃ¢n loáº¡i cá»™ng Ä‘á»“ng tham kháº£o, khÃ´ng pháº£i danh sÃ¡ch chÃ­nh thá»©c: Ä‘Æ¡n vá»‹ tá»• chá»©c JLPT khÃ´ng cÃ´ng bá»‘ danh sÃ¡ch tá»« vá»±ng/kanji/ngá»¯ phÃ¡p chÃ­nh thá»©c hiá»‡n hÃ nh. NghÄ©a vÃ  vÃ­ dá»¥ trong bá»™ nguá»“n lÃ  tiáº¿ng Anh.
+Mỗi câu trả lời được lưu theo tài khoản trong bảng `LearningAttempt`, gồm câu hỏi, lựa chọn người chơi, đáp án chuẩn và kết quả đúng/sai.
 
-Má»—i cÃ¢u tráº£ lá»i Ä‘Æ°á»£c lÆ°u theo tÃ i khoáº£n trong báº£ng `LearningAttempt`, gá»“m cÃ¢u há»i, lá»±a chá»n ngÆ°á»i chÆ¡i, Ä‘Ã¡p Ã¡n chuáº©n vÃ  káº¿t quáº£ Ä‘Ãºng/sai. Lá»‹ch sá»­ hiá»ƒn thá»‹ táº¡i cây học tập vÃ  cÃ³ thá»ƒ lá»c riÃªng cÃ¢u sai.
-
-
+---
 
 ## Sơ đồ cấu trúc và luồng màn hình
 
-Xem [docs/PROJECT_STRUCTURE_AND_FLOWS.md](./docs/PROJECT_STRUCTURE_AND_FLOWS.md) để rà cây thư mục, luồng auth → onboarding → tree, quan hệ frontend/API/database và kế hoạch các phần đang chờ nối.
+Xem [docs/PROJECT_STRUCTURE_AND_FLOWS.md](./docs/PROJECT_STRUCTURE_AND_FLOWS.md) để rà cây thư mục, luồng trang chủ → thử sức → auth → dashboard, quan hệ frontend/API/database và kế hoạch các phần mở rộng.
