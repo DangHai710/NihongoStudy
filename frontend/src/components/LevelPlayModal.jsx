@@ -217,6 +217,8 @@ export function LevelPlayModal({ level, onClose, onCompleted }) {
         {/* LOST PHASE -> 4 MINI GAMES VUI VẺ */}
         {phase === 'lost' && (
           <ReviveMiniGames
+            jlptLevel={level.jlpt || 'N5'}
+            mode="revive"
             onRevived={resetPlay}
             onExit={onClose}
           />
