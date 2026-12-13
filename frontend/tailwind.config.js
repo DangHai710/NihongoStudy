@@ -21,9 +21,9 @@ const config = {
         },
       },
       fontFamily: {
-        sans: ['"Be Vietnam Pro"', 'sans-serif'],
-        jp: ['"Noto Sans JP"', 'sans-serif'],
-        game: ['"Nunito"', 'sans-serif'],
+        sans: ['var(--font-be-vietnam)', '"Be Vietnam Pro"', 'system-ui', 'sans-serif'],
+        jp: ['var(--font-noto-jp)', '"Noto Sans JP"', '"Hiragino Sans"', 'sans-serif'],
+        game: ['var(--font-be-vietnam)', '"Be Vietnam Pro"', 'system-ui', 'sans-serif'],
       },
     },
   },

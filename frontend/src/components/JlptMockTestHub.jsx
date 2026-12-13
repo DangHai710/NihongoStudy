@@ -14,6 +14,7 @@ import {
   Volume2,
   XCircle,
 } from 'lucide-react';
+import { ReviveMiniGames } from '@/components/ReviveMiniGames';
 
 const MONDAI_INFO = [
   { id: 'M1', title: 'Mondai 1: 漢字読み', desc: 'Đọc Kanji gạch chân ➔ Chọn Hiragana' },
@@ -63,6 +64,7 @@ export function JlptMockTestHub({ user, onOpenFlashSale }) {
   const [secondsLeft, setSecondsLeft] = useState(0);
   const [finished, setFinished] = useState(false);
   const [reviewFilter, setReviewFilter] = useState('all');
+  const [showFunGames, setShowFunGames] = useState(false);
 
   const totalPreviewCount = useMemo(() => {
     const mondaiCount = examMode === 'listening' ? 1 : examMode === 'mondai15' ? 5 : 6;
@@ -256,14 +258,39 @@ export function JlptMockTestHub({ user, onOpenFlashSale }) {
                 Kết quả: {correctCount}/{questions.length} câu đúng (
                 {Math.round((correctCount / Math.max(1, questions.length)) * 100)}%)
               </h3>
-              <button
-                type="button"
-                onClick={() => setInExam(false)}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#E8FBF0] text-[#1A9950] text-xs font-bold"
-              >
-                <RotateCcw className="w-3.5 h-3.5" /> Thi lại đề khác
-              </button>
+              <div className="flex flex-wrap justify-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setInExam(false)}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#E8FBF0] text-[#1A9950] text-xs font-bold"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" /> Thi lại đề khác
+                </button>
+                {Math.round((correctCount / Math.max(1, questions.length)) * 100) < 80 && (
+                  <button
+                    type="button"
+                    onClick={() => setShowFunGames((s) => !s)}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-100 border border-amber-300 text-amber-900 text-xs font-bold hover:bg-amber-200 transition"
+                  >
+                    🎮 Chơi Mini Game thư giãn (+15 XP)
+                  </button>
+                )}
+              </div>
             </div>
+
+            {showFunGames && (
+              <div className="rounded-3xl bg-[#F8FFFE] border-2 border-[#A8F0C6] p-5 shadow-md">
+                <ReviveMiniGames
+                  jlptLevel={selectedLevel}
+                  mode="fun"
+                  onRevived={() => {
+                    setShowFunGames(false);
+                    setTimeout(() => setShowFunGames(true), 50);
+                  }}
+                  onExit={() => setShowFunGames(false)}
+                />
+              </div>
+            )}
 
             <div className="flex justify-between items-center flex-wrap gap-2 border-t border-slate-100 pt-4">
               <span className="text-xs font-bold text-slate-700">

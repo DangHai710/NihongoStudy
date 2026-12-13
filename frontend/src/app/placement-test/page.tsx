@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { placementApi, PlacementQuestion } from '@/services/api';
 import { HanaChatbot } from '@/components/HanaChatbot';
+import { ReviveMiniGames } from '@/components/ReviveMiniGames';
 
 function PlacementTestContent() {
   const router = useRouter();
@@ -32,6 +33,7 @@ function PlacementTestContent() {
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [reviewFilter, setReviewFilter] = useState<'all' | 'wrong' | 'correct'>('all');
+  const [showFunGames, setShowFunGames] = useState(false);
   const [result, setResult] = useState<{
     score: number;
     correctAnswers: number;
@@ -360,8 +362,29 @@ function PlacementTestContent() {
                     >
                       {isLoggedIn ? '📚 Học bình thường trên Cây học' : '🔐 Đăng nhập để bắt đầu học'}
                     </button>
+                    <button
+                      type="button"
+                      onClick={() => setShowFunGames((s) => !s)}
+                      className="bg-amber-100 border border-amber-300 text-amber-900 text-xs font-bold px-4 py-2.5 rounded-xl hover:bg-amber-200 transition"
+                    >
+                      🎮 Chơi Mini Game thư giãn (+15 XP)
+                    </button>
                   </div>
                 </div>
+
+                {showFunGames && (
+                  <div className="rounded-3xl bg-white border-2 border-[#A8F0C6] p-5 text-left shadow-md">
+                    <ReviveMiniGames
+                      jlptLevel={level}
+                      mode="fun"
+                      onRevived={() => {
+                        setShowFunGames(false);
+                        setTimeout(() => setShowFunGames(true), 50);
+                      }}
+                      onExit={() => setShowFunGames(false)}
+                    />
+                  </div>
+                )}
               </>
             )}
 
