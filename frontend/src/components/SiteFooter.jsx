@@ -194,7 +194,7 @@ export function SiteFooter({ isDashboard = false }) {
 
         <div className="mt-8 pt-5 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
           <span>© 2026 NihongoStudy · Học tiếng Nhật cùng Mochi &amp; Hana-sensei 🐼🌸</span>
-          <span>Web Technologies &amp; e-Services · Google Auth · Gmail API · Gemini AI · Ngân Lượng</span>
+          <span>Web Technologies &amp; e-Services · Google Auth · Gmail API · Gemini AI · VNPay</span>
         </div>
       </div>
     </footer>

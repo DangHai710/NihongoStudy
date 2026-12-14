@@ -921,7 +921,7 @@ export default function DashboardPage() {
         />
       )}
 
-      {/* Modal Flash Sale & Thanh toán Ngân Lượng Sandbox */}
+      {/* Modal Flash Sale & thanh toán VNPay */}
       {flashSaleOpen && (
         <FlashSaleModal
           initialPlan={flashSalePlan}

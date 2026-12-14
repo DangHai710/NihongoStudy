@@ -1,7 +1,7 @@
 {
   "name": "nihongo-study-backend",
   "version": "1.0.0",
-  "description": "Backend API for NihongoStudy (Google Auth, Gmail API, Gemini, NganLuong)",
+  "description": "Backend API for NihongoStudy (Google Auth, Gmail API, Gemini, VNPay)",
   "main": "src/index.js",
   "scripts": {
     "dev": "node ./node_modules/nodemon/bin/nodemon.js src/index.js",

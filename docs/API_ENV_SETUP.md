@@ -40,16 +40,14 @@ Cả **Google Auth** (đăng nhập bằng Gmail) và **Gmail API** (gửi OTP, 
 
 ---
 
-## 3. Ngân Lượng API (Sandbox Demo)
+## 3. VNPay (Sandbox)
 
-Vì đây là đồ án/bài tập tích hợp Web Services, bạn nên dùng **môi trường Sandbox** của Ngân Lượng:
-
-1. Truy cập cổng Sandbox Ngân Lượng (`https://sandbox.nganluong.vn/`) và đăng ký tài khoản thử nghiệm (Merchant & Buyer).
-2. Trong trang quản lý Merchant Sandbox, tích hợp website mới để lấy:
-   - `NGANLUONG_MERCHANT_ID`
-   - `NGANLUONG_MERCHANT_PASSWORD`
-   - `NGANLUONG_RECEIVER_EMAIL`
-3. Khi test thanh toán (các gói 29k / 59k / 79k / 69k), dùng tài khoản **Buyer Sandbox** hoặc thẻ test do Ngân Lượng cung cấp — không mất tiền thật.
+1. Đăng ký tài khoản tích hợp tại [VNPay Sandbox](https://sandbox.vnpayment.vn/devreg/).
+2. Lấy `TMN_CODE` và `Hash Secret` từ thông tin tích hợp, rồi cấu hình trong `backend/.env`:
+   - `VNPAY_TMN_CODE`
+   - `VNPAY_HASH_SECRET`
+3. Có thể giữ URL mặc định trong `.env.example` để dùng Sandbox; `VNPAY_RETURN_URL` mặc định trỏ về `http://localhost:3000/payment/result`.
+4. Chưa có credentials thì ứng dụng chạy chế độ Demo; giao dịch không được gửi sang cổng thanh toán thật.
 
 ---
 

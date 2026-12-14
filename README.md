@@ -5,7 +5,7 @@
 - **Google Auth (OAuth2)**: Đăng nhập nhanh bằng tài khoản Google.
 - **Gmail API**: Gửi & nhận mã OTP xác thực đăng ký, gửi email nhắc nhở học tập theo khung giờ, hộp thư Admin & Góp ý.
 - **Gemini API**: Chatbot AI **Hana-sensei** giải thích từ vựng, ngữ pháp, Kanji 24/7 (có kiểm soát không tiết lộ đáp án khi đang thi/chơi) và chấm điểm phát âm.
-- **Ngân Lượng API (Sandbox)**: Thanh toán nâng cấp gói tháng/năm mở khóa Flashcard Pro (hình ảnh, nghe, chấm phát âm), đề thi đầy đủ và model Gemini nâng cao.
+- **VNPay (Sandbox)**: Thanh toán nâng cấp gói tháng/năm mở khóa Flashcard Pro (hình ảnh, nghe, chấm phát âm), đề thi đầy đủ và model Gemini nâng cao.
 - **Web Push API**: Nhắc nhở học tập trên desktop & mobile.
 
 ---
