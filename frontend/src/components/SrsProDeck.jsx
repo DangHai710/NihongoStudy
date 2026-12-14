@@ -201,7 +201,7 @@ export function SrsProDeck({ user, onOpenFlashSale }) {
               Mở khóa Hình ảnh Flashcard, Nghe chuẩn &amp; Chấm phát âm Gemini AI!
             </h3>
             <p className="text-xs text-white/90">
-              Chỉ <strong>39.000đ/tháng</strong> (gốc 69k) hoặc <strong>299.000đ/năm</strong> (giảm 50%) qua Ngân Lượng.
+              Chỉ <strong>39.000đ/tháng</strong> (gốc 69k) hoặc <strong>299.000đ/năm</strong> (giảm 50%) qua VNPay.
             </p>
           </div>
 

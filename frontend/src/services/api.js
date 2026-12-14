@@ -122,14 +122,20 @@ export const chatApi = {
 };
 
 export const paymentApi = {
-  checkoutNganLuong: (planId, paymentMethod = 'NL') =>
-    request('/payment/nganluong/checkout', {
+  checkoutVNPay: (planId, paymentMethod = 'VNPAY', bankCode = '') =>
+    request('/payment/vnpay/checkout', {
       method: 'POST',
-      body: JSON.stringify({ planId, paymentMethod }),
+      body: JSON.stringify({ planId, paymentMethod, bankCode }),
     }),
-  confirmNganLuong: (planId, orderCode) =>
-    request('/payment/nganluong/confirm', {
+  verifyVNPay: (vnpParams) =>
+    request('/payment/vnpay/verify', {
+      method: 'POST',
+      body: JSON.stringify({ vnpParams }),
+    }),
+  confirmVNPay: (planId, orderCode) =>
+    request('/payment/vnpay/confirm', {
       method: 'POST',
       body: JSON.stringify({ planId, orderCode }),
     }),
+  getHistory: () => request('/payment/history'),
 };

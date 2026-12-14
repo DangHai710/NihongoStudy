@@ -32,9 +32,17 @@ const PLANS = [
   },
 ];
 
+const VNPAY_METHODS = [
+  { id: 'VNPAY', bankCode: '', label: 'Cổng VNPay (Tự chọn)' },
+  { id: 'ATM', bankCode: 'NCB', label: 'Thẻ ATM Nội địa (NCB Test)' },
+  { id: 'VNPAYQR', bankCode: 'VNPAYQR', label: 'Quét mã VNPAY-QR' },
+  { id: 'INTCARD', bankCode: 'INTCARD', label: 'Thẻ quốc tế (Visa/Master)' },
+];
+
 export function FlashSaleModal({ initialPlan = 'monthly', onClose, onUpgraded }) {
   const [selectedPlan, setSelectedPlan] = useState(initialPlan);
-  const [paymentMethod, setPaymentMethod] = useState('NL');
+  const [paymentMethod, setPaymentMethod] = useState('ATM');
+  const [bankCode, setBankCode] = useState('NCB');
   const [orderInfo, setOrderInfo] = useState(null);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
@@ -43,10 +51,10 @@ export function FlashSaleModal({ initialPlan = 'monthly', onClose, onUpgraded })
     setLoading(true);
     setErrorMsg('');
     try {
-      const res = await paymentApi.checkoutNganLuong(selectedPlan, paymentMethod);
+      const res = await paymentApi.checkoutVNPay(selectedPlan, paymentMethod, bankCode);
       setOrderInfo(res);
     } catch (err) {
-      setErrorMsg(err.message || 'Không thể khởi tạo đơn thanh toán.');
+      setErrorMsg(err.message || 'Không thể khởi tạo đơn thanh toán VNPay.');
     } finally {
       setLoading(false);
     }
@@ -56,9 +64,9 @@ export function FlashSaleModal({ initialPlan = 'monthly', onClose, onUpgraded })
     setLoading(true);
     setErrorMsg('');
     try {
-      const res = await paymentApi.confirmNganLuong(
+      const res = await paymentApi.confirmVNPay(
         selectedPlan,
-        orderInfo?.orderCode || `NS-${Date.now()}`
+        orderInfo?.orderCode || `NS-DEMO-${Date.now()}`
       );
       if (onUpgraded) onUpgraded(res.user);
       onClose();
@@ -128,22 +136,21 @@ export function FlashSaleModal({ initialPlan = 'monthly', onClose, onUpgraded })
               })}
             </div>
 
-            {/* Phương thức Ngân Lượng */}
+            {/* Phương thức VNPay */}
             <div className="space-y-2">
               <label className="block text-xs font-bold text-slate-700 dark:text-slate-200">
-                Chọn cổng thanh toán (Ngân Lượng Sandbox):
+                Chọn hình thức thanh toán (VNPay Sandbox):
               </label>
-              <div className="grid grid-cols-3 gap-2 text-xs font-bold">
-                {[
-                  { id: 'NL', label: 'Ví Ngân Lượng' },
-                  { id: 'ATM', label: 'Thẻ ATM Nội địa' },
-                  { id: 'VISA', label: 'Visa / MasterCard' },
-                ].map((m) => (
+              <div className="grid grid-cols-2 gap-2 text-xs font-bold">
+                {VNPAY_METHODS.map((m) => (
                   <button
                     key={m.id}
                     type="button"
-                    onClick={() => setPaymentMethod(m.id)}
-                    className={`py-2.5 px-2 rounded-xl border-2 transition ${
+                    onClick={() => {
+                      setPaymentMethod(m.id);
+                      setBankCode(m.bankCode);
+                    }}
+                    className={`py-2.5 px-3 rounded-xl border-2 transition text-left ${
                       paymentMethod === m.id
                         ? 'border-[#3498DB] bg-[#EBF5FB] text-[#1A6FA8]'
                         : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
@@ -168,7 +175,7 @@ export function FlashSaleModal({ initialPlan = 'monthly', onClose, onUpgraded })
               className="w-full gradient-brand text-white font-bold text-sm py-3.5 rounded-2xl shadow-lg hover:opacity-95 transition flex items-center justify-center gap-2"
             >
               <CreditCard className="w-4 h-4" />
-              {loading ? 'Đang tạo đơn Ngân Lượng...' : 'Tiếp tục thanh toán qua Ngân Lượng'}
+              {loading ? 'Đang tạo đơn VNPay...' : 'Tiếp tục thanh toán qua VNPay'}
             </button>
           </>
         ) : (
@@ -189,9 +196,11 @@ export function FlashSaleModal({ initialPlan = 'monthly', onClose, onUpgraded })
                   {orderInfo.plan.price.toLocaleString('vi-VN')}đ
                 </span>
               </div>
-              <div className="flex items-center gap-1.5 text-[11px] text-emerald-700 pt-1">
+              <div className="flex items-center gap-1.5 text-[11px] text-emerald-700 dark:text-emerald-300 pt-1">
                 <ShieldCheck className="w-4 h-4 shrink-0" />
-                Môi trường Sandbox Demo — Bấm xác nhận bên dưới để mô phỏng thanh toán thành công ngay.
+                {orderInfo.paymentUrl
+                  ? 'Đơn hàng đã tạo chữ ký VNPay HMAC-SHA512. Nhấn nút bên dưới để sang cổng VNPay Sandbox.'
+                  : 'Môi trường Sandbox Demo — Chưa điền VNPAY_TMN_CODE / VNPAY_HASH_SECRET trong backend/.env.'}
               </div>
             </div>
 
@@ -199,6 +208,16 @@ export function FlashSaleModal({ initialPlan = 'monthly', onClose, onUpgraded })
               <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-600 text-xs font-semibold">
                 {errorMsg}
               </div>
+            )}
+
+            {orderInfo.paymentUrl && (
+              <a
+                href={orderInfo.paymentUrl}
+                className="w-full gradient-brand text-white font-bold text-sm py-3.5 rounded-2xl shadow-lg hover:opacity-95 flex items-center justify-center gap-2"
+              >
+                <CreditCard className="w-4 h-4" />
+                💳 Thanh toán trên Cổng VNPay Sandbox →
+              </a>
             )}
 
             <div className="flex gap-2.5">
@@ -213,10 +232,14 @@ export function FlashSaleModal({ initialPlan = 'monthly', onClose, onUpgraded })
                 type="button"
                 disabled={loading}
                 onClick={handleConfirmSandbox}
-                className="flex-1 gradient-brand text-white font-bold text-sm py-3 rounded-2xl shadow-lg hover:opacity-95 flex items-center justify-center gap-2"
+                className={`flex-1 font-bold text-sm py-3 rounded-2xl flex items-center justify-center gap-2 transition ${
+                  orderInfo.paymentUrl
+                    ? 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200'
+                    : 'gradient-brand text-white shadow-lg hover:opacity-95'
+                }`}
               >
                 <CheckCircle2 className="w-4 h-4" />
-                {loading ? 'Đang kích hoạt Pro...' : 'Xác nhận Thanh toán (Sandbox)'}
+                {loading ? 'Đang kích hoạt Pro...' : 'Xác nhận Thanh toán (Demo)'}
               </button>
             </div>
           </div>

@@ -33,7 +33,7 @@ async function sendMessage(req, res, next) {
 
     if (!canUseGeminiModel(req.user.subscriptionTier, model)) {
       return res.status(403).json({
-        error: `Model ${model} yêu cầu nâng cấp gói tháng qua Ngân Lượng.`,
+        error: `Model ${model} yêu cầu nâng cấp gói tháng.`,
       });
     }
 
